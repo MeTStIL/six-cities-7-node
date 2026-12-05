@@ -1,5 +1,6 @@
 import { inject, injectable } from 'inversify';
 import {
+  APP_ROUTES,
   Component,
   getMongoUri,
   HttpError,
@@ -27,6 +28,7 @@ export class RestApplication {
     @inject(Component.FavoriteController) private readonly favoriteController: IController,
     @inject(Component.UserController) private readonly userController: IController,
     @inject(Component.ExceptionFilter) private readonly appExceptionFilter: IExceptionFilter,
+    @inject(Component.CommentController) private readonly commentController: IController,
   ) {
     this.server = express();
   }
@@ -59,9 +61,10 @@ export class RestApplication {
   }
 
   private async _initControllers() {
-    this.server.use('/offers', this.offerController.router);
-    this.server.use('/users', this.userController.router);
-    this.server.use('/favorites', this.favoriteController.router);
+    this.server.use(APP_ROUTES.offers, this.offerController.router);
+    this.server.use(APP_ROUTES.users, this.userController.router);
+    this.server.use(APP_ROUTES.favorites, this.favoriteController.router);
+    this.server.use(APP_ROUTES.comments, this.commentController.router);
   }
 
   private async _initServer() {

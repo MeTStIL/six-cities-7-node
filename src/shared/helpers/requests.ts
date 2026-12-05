@@ -1,7 +1,7 @@
 import { plainToInstance, type ClassConstructor } from 'class-transformer';
 import { StatusCodes } from 'http-status-codes';
 import { isObjectIdOrHexString } from 'mongoose';
-import { HttpError } from '../libs';
+import { HttpError } from '../libs/rest/errors';
 
 export const fillDTO = <T>(dto: ClassConstructor<T>, source: object) =>
   plainToInstance(dto, source, { excludeExtraneousValues: true });

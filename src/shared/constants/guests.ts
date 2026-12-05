@@ -1,6 +1,6 @@
-import { IAppConfigProps } from '../types';
+import { IAppConfig } from '../types';
 
-export const GUESTS_CONFIG: IAppConfigProps = {
+export const GUESTS_CONFIG: IAppConfig = {
   min: 1,
-  max: 8,
+  max: 10,
 };

@@ -1,5 +1,5 @@
 import { Expose } from 'class-transformer';
-import type { TAmenity, TCity, THousing, TLocation } from '../../../types';
+import type { TAmenity, TCity, THousing, TLocation } from '../../../../types';
 
 export class UpdateOfferDto {
   @Expose()

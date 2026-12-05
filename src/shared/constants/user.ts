@@ -1,4 +1,4 @@
-import { IAppConfigProps } from '../types';
+import { IAppConfig } from '../types';
 
 export const AVAILABLE_USER_STATUSES = ['common', 'pro'] as const;
 export const AVAILABLE_USER_STATUSES_SET: ReadonlySet<string> = new Set(AVAILABLE_USER_STATUSES);
@@ -12,4 +12,4 @@ export const USER_CONFIG = {
     min: 6,
     max: 12,
   },
-} as const satisfies Record<string, IAppConfigProps>;
+} as const satisfies Record<string, IAppConfig>;

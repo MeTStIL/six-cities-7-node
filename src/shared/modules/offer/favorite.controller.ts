@@ -5,8 +5,8 @@ import { BaseController, HttpError, HttpMethod, type ILogger, type TResponse } f
 import { Component } from '../../types';
 import type { IUserService } from '../user';
 import type { IOfferService } from './offer-service.interface';
-import type { TFavoriteListRequest, TFavoriteOfferRequest } from './offer-requests.type';
 import { OfferRdo, ShortOfferRdo } from './rdo';
+import { TFavoriteListRequest, TFavoriteOfferRequest } from './types';
 
 @injectable()
 export class FavoriteController extends BaseController {

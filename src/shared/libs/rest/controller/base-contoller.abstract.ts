@@ -2,7 +2,7 @@ import { injectable } from 'inversify';
 import type { IController } from './controller.interface';
 import type { ILogger } from '../../logger';
 import asyncHandler from 'express-async-handler';
-import type { IRoute, TResponse, TResponseLocals } from '../types';
+import type { IRoute, TResponse } from '../types';
 import { Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 
@@ -21,8 +21,14 @@ export abstract class BaseController implements IController {
   }
 
   public addRoute<P, R, B, Q>(route: IRoute<P, R, B, Q>): void {
-    const wrappedAsyncHandler = asyncHandler<P, R, B, Q>(route.handler.bind(this));
-    this._router[route.method]<P, R, B, Q, TResponseLocals>(route.path, wrappedAsyncHandler);
+    const expressRoute = this._router.route(route.path);
+    const middlewares = (route.middlewares ?? []).map(
+      (middleware) => asyncHandler(middleware.execute.bind(middleware)),
+    );
+    const handler = asyncHandler(route.handler.bind(this));
+
+    expressRoute[route.method](...middlewares);
+    expressRoute[route.method](handler);
     this.logger.info(`Route registered: ${route.method.toUpperCase()} ${route.path}`);
   }
 
