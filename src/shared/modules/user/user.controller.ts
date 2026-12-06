@@ -15,7 +15,7 @@ import type { TCreateUserRequest, TLoginUserRequest, TLogoutUserRequest } from '
 import { StatusCodes } from 'http-status-codes';
 import { fillDTO } from '../../helpers';
 import { UserRdo } from './rdo';
-import { CreateUserDto } from './dto';
+import { CreateUserDto, LoginUserDto } from './dto';
 
 @injectable()
 export class UserController extends BaseController {
@@ -34,7 +34,12 @@ export class UserController extends BaseController {
       middlewares: [new ValidateDtoMiddleware(CreateUserDto)],
       handler: this.create,
     });
-    this.addRoute({ path: '/login', method: HttpMethod.POST, handler: this.login });
+    this.addRoute({
+      path: '/login',
+      method: HttpMethod.POST,
+      middlewares: [new ValidateDtoMiddleware(LoginUserDto)],
+      handler: this.login,
+    });
     this.addRoute({ path: '/check', method: HttpMethod.GET, handler: this.sessionPending });
     this.addRoute({ path: '/logout', method: HttpMethod.DELETE, handler: this.logout });
   }

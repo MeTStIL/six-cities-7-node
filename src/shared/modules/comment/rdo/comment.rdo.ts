@@ -8,13 +8,13 @@ export class CommentRdo {
   @Expose()
   public text!: string;
 
-  @Expose()
-  public date!: Date;
+  @Expose({ name: 'createdAt' })
+  public postDate!: Date;
 
   @Expose()
   public rating!: number;
 
-  @Expose({ name: 'userId' })
+  @Expose({ name: 'authorId' })
   @Type(() => UserRdo)
-  public user!: UserRdo;
+  public author!: UserRdo;
 }

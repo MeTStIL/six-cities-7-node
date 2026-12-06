@@ -16,18 +16,16 @@ import { OfferRdo, ShortOfferRdo } from './rdo';
 import { CreateOfferDto, UpdateOfferDto } from './dto';
 import { isAvailableCity } from '../../guards';
 import type { IUserService } from '../user';
-import type { ICommentService } from '../comment';
+import { CommentRdo, type ICommentService } from '../comment';
 import {
   TCreateOfferRequest,
+  TDeleteOfferRequest,
   TOfferCommentsRequest,
   TOfferDetailsRequest,
   TOfferListRequest,
   TPremiumOffersRequest,
-  TRemoveOfferRequest,
   TUpdateOfferRequest,
 } from './types';
-import { Response } from 'express';
-import { CommentRdo } from '../comment/rdo/comment.rdo';
 
 @injectable()
 export class OfferController extends BaseController {
@@ -58,14 +56,14 @@ export class OfferController extends BaseController {
     this.addRoute({
       path: '/:offerId',
       method: HttpMethod.PATCH,
-      middlewares: [new ValidateObjectIdMiddleware('offerId')],
+      middlewares: [new ValidateObjectIdMiddleware('offerId'), new ValidateDtoMiddleware(UpdateOfferDto)],
       handler: this.update,
     });
     this.addRoute({
       path: '/:offerId',
       method: HttpMethod.DELETE,
       middlewares: [new ValidateObjectIdMiddleware('offerId')],
-      handler: this.remove,
+      handler: this.delete,
     });
     this.addRoute({
       path: '/:offerId/comments',
@@ -130,8 +128,7 @@ export class OfferController extends BaseController {
   public async update({ params, query, body }: TUpdateOfferRequest, res: TResponse<OfferRdo>): Promise<void> {
     const { offerId } = params;
     const favoriteIds = await this.getFavoriteIds(query.userId);
-    const dto = fillDTO(UpdateOfferDto, body);
-    const offer = await this.offerService.updateById(offerId, { ...dto });
+    const offer = await this.offerService.updateById(offerId, body);
 
     if (!offer) {
       throw new HttpError(StatusCodes.NOT_FOUND, 'Offer was not found.');
@@ -140,7 +137,7 @@ export class OfferController extends BaseController {
     this.ok(res, { ...fillDTO(OfferRdo, offer), isFavorite: favoriteIds.has(offer.id) });
   }
 
-  public async remove({ params }: TRemoveOfferRequest, res: TResponse<never>): Promise<void> {
+  public async delete({ params }: TDeleteOfferRequest, res: TResponse<never>): Promise<void> {
     const { offerId } = params;
 
     if (!(await this.offerService.exists(offerId))) {
@@ -175,7 +172,7 @@ export class OfferController extends BaseController {
     }));
   }
 
-  public async getComments({ params }: TOfferCommentsRequest, res: Response): Promise<void> {
+  public async getComments({ params }: TOfferCommentsRequest, res: TResponse<Array<CommentRdo>>): Promise<void> {
     const { offerId } = params;
 
     if (!(await this.offerService.exists(offerId))) {
@@ -184,6 +181,9 @@ export class OfferController extends BaseController {
 
     const comments = await this.commentService.findByOfferId(offerId);
 
-    this.ok(res, fillDTO(CommentRdo, comments));
+    this.ok(
+      res,
+      comments.map((comment) => fillDTO(CommentRdo, comment)),
+    );
   }
 }

@@ -2,6 +2,8 @@ import { IAppConfig } from '../types';
 import { ROOMS_CONFIG } from './rooms';
 import { GUESTS_CONFIG } from './guests';
 import { PRICE_CONFIG } from './price';
+import { RATING_CONFIG } from './rating';
+import { LOCATION_CONFIG } from './location';
 
 export const OFFER_CONFIG = {
   title: {
@@ -16,11 +18,10 @@ export const OFFER_CONFIG = {
     min: 6,
     max: 6,
   },
-  rating: {
-    min: 1,
-    max: 5,
-  },
+  rating: RATING_CONFIG,
   rooms: ROOMS_CONFIG,
   guests: GUESTS_CONFIG,
   price: PRICE_CONFIG,
+  latitude: LOCATION_CONFIG.latitude,
+  longitude: LOCATION_CONFIG.longitude,
 } satisfies Record<string, IAppConfig>;

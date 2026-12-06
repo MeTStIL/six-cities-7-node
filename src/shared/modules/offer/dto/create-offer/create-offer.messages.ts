@@ -1,13 +1,14 @@
 import { AVAILABLE_AMENITIES, AVAILABLE_CITIES, AVAILABLE_HOUSING, OFFER_CONFIG } from '../../../../constants';
+import { OFFER_LOCATION_VALIDATOR_MESSAGES } from '../location/location.messages';
 
 export const CREATE_OFFER_VALIDATOR_MESSAGES = {
   title: {
-    invalidFormat: 'Title must be a string',
+    invalidFormat: 'Title must be a non-empty string',
     minLength: `Minimum title length must be ${OFFER_CONFIG.title.min}`,
     maxLength: `Maximum title length must be ${OFFER_CONFIG.title.max}`,
   },
   description: {
-    invalidFormat: 'Description must be a string',
+    invalidFormat: 'Description must be a non-empty string',
     minLength: `Minimum description length must be ${OFFER_CONFIG.description.min}`,
     maxLength: `Maximum description length must be ${OFFER_CONFIG.description.max}`,
   },
@@ -53,9 +54,5 @@ export const CREATE_OFFER_VALIDATOR_MESSAGES = {
   authorId: {
     invalidId: 'authorId must be a valid MongoDB ObjectId',
   },
-  location: {
-    invalidFormat: 'Location must contain latitude and longitude',
-    invalidLatitude: 'Latitude must be a number',
-    invalidLongitude: 'Longitude must be a number',
-  },
+  location: OFFER_LOCATION_VALIDATOR_MESSAGES,
 } as const;

@@ -27,7 +27,9 @@ export abstract class BaseController implements IController {
     );
     const handler = asyncHandler(route.handler.bind(this));
 
-    expressRoute[route.method](...middlewares);
+    if (middlewares.length > 0) {
+      expressRoute[route.method](...middlewares);
+    }
     expressRoute[route.method](handler);
     this.logger.info(`Route registered: ${route.method.toUpperCase()} ${route.path}`);
   }
