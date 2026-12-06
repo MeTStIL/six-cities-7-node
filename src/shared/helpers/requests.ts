@@ -3,7 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 import { isObjectIdOrHexString } from 'mongoose';
 import { HttpError } from '../libs';
 
-export const fillDTO = <T>(dto: ClassConstructor<T>, source: object) =>
+export const fillDTO = <T>(dto: ClassConstructor<T>, source: object): T =>
   plainToInstance(dto, source, { excludeExtraneousValues: true });
 
 export const getObjectId = (value: unknown, field: string): string => {

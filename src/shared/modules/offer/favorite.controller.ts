@@ -1,12 +1,19 @@
 import { inject, injectable } from 'inversify';
 import { StatusCodes } from 'http-status-codes';
 import { fillDTO, getObjectId } from '../../helpers';
-import { BaseController, HttpError, HttpMethod, type ILogger, type TResponse } from '../../libs';
+import {
+  BaseController,
+  HttpError,
+  HttpMethod,
+  type ILogger,
+  type TResponse,
+  ValidateObjectIdMiddleware,
+} from '../../libs';
 import { Component } from '../../types';
 import type { IUserService } from '../user';
 import type { IOfferService } from './offer-service.interface';
-import type { TFavoriteListRequest, TFavoriteOfferRequest } from './offer-requests.type';
 import { OfferRdo, ShortOfferRdo } from './rdo';
+import { TFavoriteListRequest, TFavoriteOfferRequest } from './types';
 
 @injectable()
 export class FavoriteController extends BaseController {
@@ -20,8 +27,18 @@ export class FavoriteController extends BaseController {
     this.logger.info('Register routes for FavoriteController...');
 
     this.addRoute({ path: '/', method: HttpMethod.GET, handler: this.index });
-    this.addRoute({ path: '/:offerId', method: HttpMethod.POST, handler: this.add });
-    this.addRoute({ path: '/:offerId', method: HttpMethod.DELETE, handler: this.remove });
+    this.addRoute({
+      path: '/:offerId',
+      method: HttpMethod.POST,
+      middlewares: [new ValidateObjectIdMiddleware('offerId')],
+      handler: this.create,
+    });
+    this.addRoute({
+      path: '/:offerId',
+      method: HttpMethod.DELETE,
+      middlewares: [new ValidateObjectIdMiddleware('offerId')],
+      handler: this.delete,
+    });
   }
 
   public async index({ query }: TFavoriteListRequest, res: TResponse<Array<ShortOfferRdo>>): Promise<void> {
@@ -37,11 +54,11 @@ export class FavoriteController extends BaseController {
     );
   }
 
-  public add(req: TFavoriteOfferRequest, res: TResponse<OfferRdo>): Promise<void> {
+  public create(req: TFavoriteOfferRequest, res: TResponse<OfferRdo>): Promise<void> {
     return this.updateFavorite(req, res, true);
   }
 
-  public remove(req: TFavoriteOfferRequest, res: TResponse<OfferRdo>): Promise<void> {
+  public delete(req: TFavoriteOfferRequest, res: TResponse<OfferRdo>): Promise<void> {
     return this.updateFavorite(req, res, false);
   }
 
@@ -51,7 +68,7 @@ export class FavoriteController extends BaseController {
     isFavorite: boolean,
   ): Promise<void> {
     const userId = getObjectId(query.userId, 'userId');
-    const offerId = getObjectId(params.offerId, 'offerId');
+    const { offerId } = params;
     const offer = await this.offerService.findById(offerId);
 
     if (!offer) {

@@ -1,4 +1,4 @@
-export interface IAppConfigProps {
+export interface IAppConfig {
   min: number;
   max: number;
 }

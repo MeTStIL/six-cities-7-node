@@ -7,6 +7,7 @@ import {
   type ILogger,
   type TResponse,
   type TRestSchema,
+  ValidateDtoMiddleware,
 } from '../../libs';
 import { Component } from '../../types';
 import type { IUserService } from './user-service.interface';
@@ -14,6 +15,7 @@ import type { TCreateUserRequest, TLoginUserRequest, TLogoutUserRequest } from '
 import { StatusCodes } from 'http-status-codes';
 import { fillDTO } from '../../helpers';
 import { UserRdo } from './rdo';
+import { CreateUserDto, LoginUserDto } from './dto';
 
 @injectable()
 export class UserController extends BaseController {
@@ -26,8 +28,18 @@ export class UserController extends BaseController {
 
     this.logger.info('Register routes for UserController...');
 
-    this.addRoute({ path: '/register', method: HttpMethod.POST, handler: this.create });
-    this.addRoute({ path: '/login', method: HttpMethod.POST, handler: this.login });
+    this.addRoute({
+      path: '/register',
+      method: HttpMethod.POST,
+      middlewares: [new ValidateDtoMiddleware(CreateUserDto)],
+      handler: this.create,
+    });
+    this.addRoute({
+      path: '/login',
+      method: HttpMethod.POST,
+      middlewares: [new ValidateDtoMiddleware(LoginUserDto)],
+      handler: this.login,
+    });
     this.addRoute({ path: '/check', method: HttpMethod.GET, handler: this.sessionPending });
     this.addRoute({ path: '/logout', method: HttpMethod.DELETE, handler: this.logout });
   }
