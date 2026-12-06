@@ -32,6 +32,11 @@ export class DefaultUserService implements IUserService {
     return existedUser ?? (await this.create(dto, salt));
   };
 
+  public exist: IUserService['exist'] = async (userId) => (await this.userModel.exists({ _id: userId })) !== null;
+
+  public updateAvatar: IUserService['updateAvatar'] = async (userId, avatar) =>
+    this.userModel.findByIdAndUpdate(userId, { $set: { avatar } }, { new: true }).exec();
+
   public addToFavorites: IUserService['addToFavorites'] = async (userId, offerId) =>
     this.userModel.findByIdAndUpdate(userId, { $addToSet: { favorites: offerId } }, { new: true }).exec();
 

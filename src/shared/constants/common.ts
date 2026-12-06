@@ -3,7 +3,12 @@ export const APP_ROUTES = {
   users: '/users',
   favorites: '/favorites',
   comments: '/comments',
+  upload: '/upload',
 } as const;
+
+export const ALLOWED_MIME_TYPES: ReadonlyArray<string> = ['image/jpeg', 'image/png'];
+
+export const MAX_UPLOAD_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 
 export const SUB_FIELD_SEPARATOR = ';';
 

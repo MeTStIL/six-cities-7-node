@@ -31,7 +31,7 @@ export class CommentController extends BaseController {
   }
 
   public async create({ body }: TCreateCommentRequest, res: TResponse<CommentRdo>): Promise<void> {
-    if (!(await this.offerService.exists(body.offerId))) {
+    if (!(await this.offerService.exist(body.offerId))) {
       throw new HttpError(StatusCodes.NOT_FOUND, `Offer with id ${body.offerId} not found.`, 'CommentController');
     }
 

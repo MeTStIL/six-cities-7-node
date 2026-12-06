@@ -3,6 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 import { fillDTO, getObjectId } from '../../helpers';
 import {
   BaseController,
+  DocumentExistMiddleware,
   HttpError,
   HttpMethod,
   type ILogger,
@@ -30,13 +31,19 @@ export class FavoriteController extends BaseController {
     this.addRoute({
       path: '/:offerId',
       method: HttpMethod.POST,
-      middlewares: [new ValidateObjectIdMiddleware('offerId')],
+      middlewares: [
+        new ValidateObjectIdMiddleware('offerId'),
+        new DocumentExistMiddleware(this.offerService, 'Offer', 'offerId'),
+      ],
       handler: this.create,
     });
     this.addRoute({
       path: '/:offerId',
       method: HttpMethod.DELETE,
-      middlewares: [new ValidateObjectIdMiddleware('offerId')],
+      middlewares: [
+        new ValidateObjectIdMiddleware('offerId'),
+        new DocumentExistMiddleware(this.offerService, 'Offer', 'offerId'),
+      ],
       handler: this.delete,
     });
   }

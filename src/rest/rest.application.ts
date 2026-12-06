@@ -51,6 +51,8 @@ export class RestApplication {
 
   private async _initMiddleware() {
     this.server.use(express.json());
+
+    this.server.use(APP_ROUTES.upload, express.static(this.config.get('UPLOAD_DIRECTORY')));
   }
 
   private async _initExceptionFilters() {

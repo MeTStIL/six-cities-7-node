@@ -1,6 +1,7 @@
 import { inject, injectable } from 'inversify';
 import {
   BaseController,
+  DocumentExistMiddleware,
   HttpError,
   HttpMethod,
   type ILogger,
@@ -50,25 +51,38 @@ export class OfferController extends BaseController {
     this.addRoute({
       path: '/:offerId',
       method: HttpMethod.GET,
-      middlewares: [new ValidateObjectIdMiddleware('offerId')],
+      middlewares: [
+        new ValidateObjectIdMiddleware('offerId'),
+        new DocumentExistMiddleware(this.offerService, 'Offer', 'offerId'),
+      ],
       handler: this.show,
     });
     this.addRoute({
       path: '/:offerId',
       method: HttpMethod.PATCH,
-      middlewares: [new ValidateObjectIdMiddleware('offerId'), new ValidateDtoMiddleware(UpdateOfferDto)],
+      middlewares: [
+        new ValidateObjectIdMiddleware('offerId'),
+        new ValidateDtoMiddleware(UpdateOfferDto),
+        new DocumentExistMiddleware(this.offerService, 'Offer', 'offerId'),
+      ],
       handler: this.update,
     });
     this.addRoute({
       path: '/:offerId',
       method: HttpMethod.DELETE,
-      middlewares: [new ValidateObjectIdMiddleware('offerId')],
+      middlewares: [
+        new ValidateObjectIdMiddleware('offerId'),
+        new DocumentExistMiddleware(this.offerService, 'Offer', 'offerId'),
+      ],
       handler: this.delete,
     });
     this.addRoute({
       path: '/:offerId/comments',
       method: HttpMethod.GET,
-      middlewares: [new ValidateObjectIdMiddleware('offerId')],
+      middlewares: [
+        new ValidateObjectIdMiddleware('offerId'),
+        new DocumentExistMiddleware(this.offerService, 'Offer', 'offerId'),
+      ],
       handler: this.getComments,
     });
   }
@@ -140,15 +154,8 @@ export class OfferController extends BaseController {
   public async delete({ params }: TDeleteOfferRequest, res: TResponse<never>): Promise<void> {
     const { offerId } = params;
 
-    if (!(await this.offerService.exists(offerId))) {
-      throw new HttpError(StatusCodes.NOT_FOUND, 'Offer was not found.');
-    }
-
     await this.commentService.deleteByOfferId(offerId);
-
-    if (!(await this.offerService.deleteById(offerId))) {
-      throw new HttpError(StatusCodes.NOT_FOUND, 'Offer was not found.');
-    }
+    await this.offerService.deleteById(offerId);
 
     this.noContent(res);
   }
@@ -173,13 +180,7 @@ export class OfferController extends BaseController {
   }
 
   public async getComments({ params }: TOfferCommentsRequest, res: TResponse<Array<CommentRdo>>): Promise<void> {
-    const { offerId } = params;
-
-    if (!(await this.offerService.exists(offerId))) {
-      throw new HttpError(StatusCodes.NOT_FOUND, `Offer with id ${offerId} not found.`, 'OfferController');
-    }
-
-    const comments = await this.commentService.findByOfferId(offerId);
+    const comments = await this.commentService.findByOfferId(params.offerId);
 
     this.ok(
       res,

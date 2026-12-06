@@ -92,5 +92,5 @@ export class DefaultOfferService implements IOfferService {
       .exec();
   };
 
-  public exists: IOfferService['exists'] = async (offerId) => (await this.offerModel.exists({ _id: offerId })) !== null;
+  public exist: IOfferService['exist'] = async (offerId) => (await this.offerModel.exists({ _id: offerId })) !== null;
 }

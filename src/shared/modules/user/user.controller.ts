@@ -1,20 +1,29 @@
 import { inject, injectable } from 'inversify';
 import {
   BaseController,
+  DocumentExistMiddleware,
   HttpError,
   HttpMethod,
   type IConfig,
   type ILogger,
   type TResponse,
   type TRestSchema,
+  UploadFileMiddleware,
   ValidateDtoMiddleware,
+  ValidateObjectIdMiddleware,
 } from '../../libs';
+import { APP_ROUTES } from '../../constants';
 import { Component } from '../../types';
 import type { IUserService } from './user-service.interface';
-import type { TCreateUserRequest, TLoginUserRequest, TLogoutUserRequest } from './user-requests.type';
+import type {
+  TCreateUserRequest,
+  TLoginUserRequest,
+  TLogoutUserRequest,
+  TUploadAvatarRequest,
+} from './user-requests.type';
 import { StatusCodes } from 'http-status-codes';
 import { fillDTO } from '../../helpers';
-import { UserRdo } from './rdo';
+import { AvatarRdo, UserRdo } from './rdo';
 import { CreateUserDto, LoginUserDto } from './dto';
 
 @injectable()
@@ -42,6 +51,16 @@ export class UserController extends BaseController {
     });
     this.addRoute({ path: '/check', method: HttpMethod.GET, handler: this.sessionPending });
     this.addRoute({ path: '/logout', method: HttpMethod.DELETE, handler: this.logout });
+    this.addRoute({
+      path: '/:userId/avatar',
+      method: HttpMethod.POST,
+      middlewares: [
+        new ValidateObjectIdMiddleware('userId'),
+        new DocumentExistMiddleware(this.userService, 'User', 'userId'),
+        new UploadFileMiddleware(this.configService.get('UPLOAD_DIRECTORY'), 'avatar'),
+      ],
+      handler: this.uploadAvatar,
+    });
   }
 
   public async create({ body }: TCreateUserRequest, res: TResponse<UserRdo>): Promise<void> {
@@ -63,5 +82,16 @@ export class UserController extends BaseController {
 
   public logout(_req: TLogoutUserRequest, res: TResponse<never>): void {
     this.noContent(res);
+  }
+
+  public async uploadAvatar({ params, file }: TUploadAvatarRequest, res: TResponse<AvatarRdo>): Promise<void> {
+    if (!file) {
+      throw new HttpError(StatusCodes.BAD_REQUEST, 'Avatar file is required.', 'UserController');
+    }
+
+    const avatarPath = `${APP_ROUTES.upload}/${file.filename}`;
+    await this.userService.updateAvatar(params.userId, avatarPath);
+
+    this.ok(res, fillDTO(AvatarRdo, { avatar: avatarPath }));
   }
 }

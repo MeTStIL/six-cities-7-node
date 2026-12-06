@@ -1,11 +1,11 @@
 import { DocumentType } from '@typegoose/typegoose';
 import { OfferEntity } from './offer.entity';
 import { CreateOfferDto, UpdateOfferDto } from './dto';
-import { TCity, TId } from '../../types';
+import { IDocumentExist, TCity, TId } from '../../types';
 
 type TDocumentOfferEntity = DocumentType<OfferEntity>;
 
-export interface IOfferService {
+export interface IOfferService extends IDocumentExist {
   create: (dto: CreateOfferDto, postDate?: Date) => Promise<TDocumentOfferEntity>;
   find: (limit?: number) => Promise<Array<TDocumentOfferEntity>>;
   findPremiumByCity: (city: TCity, limit?: number) => Promise<Array<TDocumentOfferEntity>>;
@@ -14,5 +14,4 @@ export interface IOfferService {
   updateById: (offerId: TId, dto: UpdateOfferDto) => Promise<TDocumentOfferEntity | null>;
   deleteById: (offerId: TId) => Promise<TDocumentOfferEntity | null>;
   incCommentCountAndRating: (offerId: TId, rating: number) => Promise<TDocumentOfferEntity | null>;
-  exists: (offerId: TId) => Promise<boolean>;
 }

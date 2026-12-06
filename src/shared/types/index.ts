@@ -2,6 +2,7 @@ export * from './available-amenities.type';
 export * from './available-city.type';
 export * from './common';
 export * from './component.enum';
+export * from './document-exist.interface';
 export * from './housing.type';
 export * from './location.type';
 export * from './rental-offer.type';

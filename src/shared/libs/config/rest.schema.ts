@@ -12,6 +12,7 @@ export type TRestSchema = {
   DB_PASSWORD: string;
   DB_PORT: string;
   DB_NAME: string;
+  UPLOAD_DIRECTORY: string;
 };
 
 export const REST_SCHEMA_CONFIG = convict<TRestSchema>({
@@ -56,5 +57,11 @@ export const REST_SCHEMA_CONFIG = convict<TRestSchema>({
     format: String,
     env: 'DB_NAME',
     default: 'buy-and-sell',
+  },
+  UPLOAD_DIRECTORY: {
+    doc: 'Directory for upload files',
+    format: String,
+    env: 'UPLOAD_DIRECTORY',
+    default: null,
   },
 });
