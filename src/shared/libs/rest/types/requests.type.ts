@@ -11,4 +11,13 @@ export type TRequest<
   Q = TRequestQuery,
 > = Request<P, R, B, Q, TResponseLocals>;
 
+export type TPrivateRequest<
+  P = TRequestParams,
+  R = unknown,
+  B = unknown,
+  Q = TRequestQuery,
+> = TRequest<P, R, B, Q> & {
+  tokenPayload: NonNullable<TRequest['tokenPayload']>;
+};
+
 export type TResponse<R = unknown> = Response<R, TResponseLocals>;

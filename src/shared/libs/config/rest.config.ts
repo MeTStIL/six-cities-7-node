@@ -1,13 +1,13 @@
 import { IConfig } from './config.interface';
-import { REST_SCHEMA_CONFIG, TRestSchema } from './rest.schema';
+import { REST_SCHEMA_CONFIG, IRestSchema } from './rest.schema';
 import { inject, injectable } from 'inversify';
 import { Component } from '../../types';
 import { ILogger } from '../logger';
 import { config } from 'dotenv';
 
 @injectable()
-export class RestConfig implements IConfig<TRestSchema> {
-  private readonly config: TRestSchema;
+export class RestConfig implements IConfig<IRestSchema> {
+  private readonly config: IRestSchema;
 
   constructor(@inject(Component.Logger) private readonly logger: ILogger) {
     const parsedOutput = config();
@@ -23,7 +23,7 @@ export class RestConfig implements IConfig<TRestSchema> {
     this.logger.info('.env file found and successfully parsed!');
   }
 
-  public get<T extends keyof TRestSchema>(key: T): TRestSchema[T] {
+  public get<T extends keyof IRestSchema>(key: T): IRestSchema[T] {
     return this.config[key];
   }
 }

@@ -11,7 +11,8 @@ import {
   ILogger,
   TRequest,
   TResponse,
-  TRestSchema,
+  IRestSchema,
+  ParseTokenMiddleware,
 } from '../shared';
 import express, { Express, NextFunction } from 'express';
 import { StatusCodes } from 'http-status-codes';
@@ -22,18 +23,19 @@ export class RestApplication {
 
   constructor(
     @inject(Component.Logger) private readonly logger: ILogger,
-    @inject(Component.Config) private readonly config: IConfig<TRestSchema>,
+    @inject(Component.Config) private readonly config: IConfig<IRestSchema>,
     @inject(Component.DatabaseClient) private readonly databaseClient: IDatabaseClient,
     @inject(Component.OfferController) private readonly offerController: IController,
     @inject(Component.FavoriteController) private readonly favoriteController: IController,
     @inject(Component.UserController) private readonly userController: IController,
     @inject(Component.ExceptionFilter) private readonly appExceptionFilter: IExceptionFilter,
     @inject(Component.CommentController) private readonly commentController: IController,
+    @inject(Component.AuthExceptionFilter) private readonly authExceptionFilter: IExceptionFilter,
   ) {
     this.server = express();
   }
 
-  private _getConfigField<T extends keyof TRestSchema>(key: T): TRestSchema[T] {
+  private _getConfigField<T extends keyof IRestSchema>(key: T): IRestSchema[T] {
     return this.config.get(key);
   }
 
@@ -50,15 +52,19 @@ export class RestApplication {
   }
 
   private async _initMiddleware() {
+    const authenticateMiddleware = new ParseTokenMiddleware(this.config.get('JWT_SECRET'));
+
     this.server.use(express.json());
 
     this.server.use(APP_ROUTES.upload, express.static(this.config.get('UPLOAD_DIRECTORY')));
+    this.server.use(authenticateMiddleware.execute.bind(authenticateMiddleware));
   }
 
   private async _initExceptionFilters() {
     this.server.use((_req: TRequest, _res: TResponse, next: NextFunction) =>
       next(new HttpError(StatusCodes.NOT_FOUND, 'Route not found.')),
     );
+    this.server.use(this.authExceptionFilter.catch.bind(this.authExceptionFilter));
     this.server.use(this.appExceptionFilter.catch.bind(this.appExceptionFilter));
   }
 

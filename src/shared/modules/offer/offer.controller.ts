@@ -6,13 +6,14 @@ import {
   HttpMethod,
   type ILogger,
   type TResponse,
+  ValidateAuthorMiddleware,
   ValidateDtoMiddleware,
   ValidateObjectIdMiddleware,
 } from '../../libs';
 import { Component } from '../../types';
 import { StatusCodes } from 'http-status-codes';
 import type { IOfferService } from './offer-service.interface';
-import { fillDTO, getObjectId } from '../../helpers';
+import { fillDTO } from '../../helpers';
 import { OfferRdo, ShortOfferRdo } from './rdo';
 import { CreateOfferDto, UpdateOfferDto } from './dto';
 import { isAvailableCity } from '../../guards';
@@ -41,7 +42,7 @@ export class OfferController extends BaseController {
     this.logger.info('Register routes for OfferController...');
 
     this.addRoute({ path: '/', method: HttpMethod.GET, handler: this.index });
-    this.addRoute({
+    this.addPrivateRoute({
       path: '/',
       method: HttpMethod.POST,
       middlewares: [new ValidateDtoMiddleware(CreateOfferDto)],
@@ -57,22 +58,24 @@ export class OfferController extends BaseController {
       ],
       handler: this.show,
     });
-    this.addRoute({
+    this.addPrivateRoute({
       path: '/:offerId',
       method: HttpMethod.PATCH,
       middlewares: [
         new ValidateObjectIdMiddleware('offerId'),
         new ValidateDtoMiddleware(UpdateOfferDto),
         new DocumentExistMiddleware(this.offerService, 'Offer', 'offerId'),
+        new ValidateAuthorMiddleware(this.offerService, 'offerId'),
       ],
       handler: this.update,
     });
-    this.addRoute({
+    this.addPrivateRoute({
       path: '/:offerId',
       method: HttpMethod.DELETE,
       middlewares: [
         new ValidateObjectIdMiddleware('offerId'),
         new DocumentExistMiddleware(this.offerService, 'Offer', 'offerId'),
+        new ValidateAuthorMiddleware(this.offerService, 'offerId'),
       ],
       handler: this.delete,
     });
@@ -88,7 +91,7 @@ export class OfferController extends BaseController {
   }
 
   public async index(
-    { query: { limit, userId } }: TOfferListRequest,
+    { query: { limit }, tokenPayload }: TOfferListRequest,
     res: TResponse<Array<ShortOfferRdo>>,
   ): Promise<void> {
     const count = typeof limit === 'string' ? Number(limit) : undefined;
@@ -97,39 +100,39 @@ export class OfferController extends BaseController {
       throw new HttpError(StatusCodes.BAD_REQUEST, 'limit must be a positive integer.');
     }
 
-    const [offers, favoriteIds] = await Promise.all([this.offerService.find(count), this.getFavoriteIds(userId)]);
+    const [offers, favoriteIds] = await Promise.all([
+      this.offerService.find(count),
+      this.getFavoriteIds(tokenPayload?.id),
+    ]);
     this.ok(res, this.toShortOffers(offers, favoriteIds));
   }
 
-  public async create({ body }: TCreateOfferRequest, res: TResponse<OfferRdo>): Promise<void> {
-    const author = await this.userService.findById(body.authorId);
-
-    if (!author) {
-      throw new HttpError(StatusCodes.BAD_REQUEST, 'Offer author was not found.');
-    }
-
-    const offer = await this.offerService.create(body);
+  public async create({ body, tokenPayload }: TCreateOfferRequest, res: TResponse<OfferRdo>): Promise<void> {
+    const offer = await this.offerService.create({ ...body, authorId: tokenPayload.id });
     await offer.populate('authorId');
     this.created(res, { ...fillDTO(OfferRdo, offer), isFavorite: false });
   }
 
-  public async premium({ params, query }: TPremiumOffersRequest, res: TResponse<Array<ShortOfferRdo>>): Promise<void> {
+  public async premium(
+    { params, tokenPayload }: TPremiumOffersRequest,
+    res: TResponse<Array<ShortOfferRdo>>,
+  ): Promise<void> {
     if (!isAvailableCity(params.city)) {
       throw new HttpError(StatusCodes.BAD_REQUEST, 'Unknown city.');
     }
 
     const [offers, favoriteIds] = await Promise.all([
       this.offerService.findPremiumByCity(params.city),
-      this.getFavoriteIds(query.userId),
+      this.getFavoriteIds(tokenPayload?.id),
     ]);
     this.ok(res, this.toShortOffers(offers, favoriteIds));
   }
 
-  public async show({ params, query }: TOfferDetailsRequest, res: TResponse<OfferRdo>): Promise<void> {
+  public async show({ params, tokenPayload }: TOfferDetailsRequest, res: TResponse<OfferRdo>): Promise<void> {
     const { offerId } = params;
     const [offer, favoriteIds] = await Promise.all([
       this.offerService.findById(offerId),
-      this.getFavoriteIds(query.userId),
+      this.getFavoriteIds(tokenPayload?.id),
     ]);
 
     if (!offer) {
@@ -139,10 +142,12 @@ export class OfferController extends BaseController {
     this.ok(res, { ...fillDTO(OfferRdo, offer), isFavorite: favoriteIds.has(offer.id) });
   }
 
-  public async update({ params, query, body }: TUpdateOfferRequest, res: TResponse<OfferRdo>): Promise<void> {
+  public async update({ params, body, tokenPayload }: TUpdateOfferRequest, res: TResponse<OfferRdo>): Promise<void> {
     const { offerId } = params;
-    const favoriteIds = await this.getFavoriteIds(query.userId);
-    const offer = await this.offerService.updateById(offerId, body);
+    const [offer, favoriteIds] = await Promise.all([
+      this.offerService.updateById(offerId, body),
+      this.getFavoriteIds(tokenPayload.id),
+    ]);
 
     if (!offer) {
       throw new HttpError(StatusCodes.NOT_FOUND, 'Offer was not found.');
@@ -160,12 +165,12 @@ export class OfferController extends BaseController {
     this.noContent(res);
   }
 
-  private async getFavoriteIds(value: unknown): Promise<Set<string>> {
-    if (value === undefined) {
+  private async getFavoriteIds(userId?: string): Promise<Set<string>> {
+    if (!userId) {
       return new Set();
     }
 
-    const user = await this.userService.findById(getObjectId(value, 'userId'));
+    const user = await this.userService.findById(userId);
     return new Set(user?.favorites.map(String));
   }
 

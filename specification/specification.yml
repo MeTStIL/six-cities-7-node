@@ -9,7 +9,6 @@ info:
     url: https://opensource.org/licenses/MIT
   version: 1.0.0
 
-
 tags:
   - name: users
     description: Управление пользователями, аутентификация и авторизация
@@ -26,7 +25,7 @@ paths:
       tags:
         - users
       summary: Регистрация нового пользователя
-      description: Создает нового пользователя.
+      description: Создает нового пользователя. Доступно только анонимным клиентам.
       operationId: registerUser
       requestBody:
         description: Данные для регистрации нового пользователя
@@ -40,6 +39,8 @@ paths:
           $ref: '#/components/responses/UserCreatedResponse'
         '400':
           $ref: '#/components/responses/BadRequestResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
         '409':
           $ref: '#/components/responses/ConflictResponse'
 
@@ -47,9 +48,10 @@ paths:
     post:
       tags:
         - users
+      summary: Вход в закрытую часть приложения
       description: |-
         Выполняет аутентификацию пользователя по адресу электронной почты и паролю.
-        В случае успешной проверки возвращает токен доступа (JWT) и информацию о пользователе.
+        В случае успешной проверки возвращает токен доступа (JWT) и email пользователя.
       operationId: loginUser
       requestBody:
         description: Учетные данные пользователя
@@ -65,14 +67,16 @@ paths:
           $ref: '#/components/responses/BadRequestResponse'
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
 
   /users/check:
     get:
       tags:
         - users
       summary: Проверка состояния пользователя
-      description: Проверяет статус авторизации пользователя по токену.
-      operationId: checkUserStatusAlt
+      description: Проверяет статус авторизации пользователя по JWT-токену и возвращает данные пользователя.
+      operationId: checkUserStatus
       security:
         - bearerAuth: []
       responses:
@@ -86,7 +90,7 @@ paths:
       tags:
         - users
       summary: Завершение пользовательского сеанса
-      description: Завершает пользовательский сеанс.
+      description: Доступно только авторизованным клиентам. Возвращает 204 No Content.
       operationId: logoutUser
       security:
         - bearerAuth: []
@@ -96,17 +100,17 @@ paths:
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
 
-  /users/{userId}/avatar:
+  /users/avatar:
     post:
       tags:
         - users
-      summary: Загрузка изображения аватара пользователя
-      description: Загружает файл изображения (.jpg или .png) в качестве аватара пользователя.
+      summary: Загрузка изображения аватара текущего пользователя
+      description: |-
+        Загружает файл изображения (.jpg или .png) в качестве аватара текущего авторизованного пользователя.
+        Идентификатор пользователя определяется по JWT-токену.
       operationId: uploadUserAvatar
       security:
         - bearerAuth: []
-      parameters:
-        - $ref: '#/components/parameters/UserIdParam'
       requestBody:
         description: Файл изображения аватара
         required: true
@@ -128,10 +132,6 @@ paths:
           $ref: '#/components/responses/BadRequestResponse'
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
-        '403':
-          $ref: '#/components/responses/ForbiddenResponse'
-        '404':
-          $ref: '#/components/responses/NotFoundResponse'
 
   /offers:
     get:
@@ -141,9 +141,9 @@ paths:
       description: |-
         Возвращает список предложений по аренде.
         - По умолчанию возвращается не более 60 предложений.
-        - Клиент может запросить больше предложений через параметр запроса limit.
-        - Предложения всегда отсортированы по дате публикации (по убыванию).
-        - Возвращаются только краткие данные предложения.
+        - Клиент может запросить нужное количество предложений через параметр запроса limit.
+        - Предложения отсортированы по дате публикации (по убыванию).
+        - Флаг isFavorite вычисляется для авторизованного клиента; для анонимного всегда false.
       operationId: getOffers
       security:
         - {}
@@ -182,6 +182,28 @@ paths:
         '401':
           $ref: '#/components/responses/UnauthorizedResponse'
 
+  /offers/premium/{city}:
+    get:
+      tags:
+        - offers
+      summary: Премиальные предложения для города
+      description: |-
+        Возвращает не более 3 премиальных предложений (isPremium = true) для указанного города.
+        - Предложения отсортированы по дате публикации (по убыванию).
+        - Список полей соответствует краткой форме.
+        - Доступно анонимным и авторизованным клиентам.
+      operationId: getPremiumOffersByCity
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CityParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/PremiumOffersResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+
   /offers/{offerId}:
     get:
       tags:
@@ -189,7 +211,7 @@ paths:
       summary: Детальная информация по предложению
       description: |-
         Возвращает полную информацию по предложению по аренде.
-        - Включает признак принадлежности к избранному (isFavorite) для авторизованного пользователя.
+        - Включает признак принадлежности к избранному (isFavorite) для авторизованного пользователя (для анонимного false).
         - Включает сведения о количестве комментариев (commentsCount).
         - Доступно анонимным и авторизованным клиентам.
       operationId: getOfferDetails
@@ -242,7 +264,7 @@ paths:
         - offers
       summary: Удаление предложения по аренде
       description: |-
-        Удаляет предложение по аренде.
+        Удаляет предложение по аренде и связанные с ним комментарии.
         - Доступно только авторизованному автору предложения.
       operationId: deleteOffer
       security:
@@ -260,28 +282,6 @@ paths:
           $ref: '#/components/responses/ForbiddenResponse'
         '404':
           $ref: '#/components/responses/NotFoundResponse'
-
-  /offers/premium/{city}:
-    get:
-      tags:
-        - offers
-      summary: Премиальные предложения для города
-      description: |-
-        Возвращает не более 3 премиальных предложений (isPremium = true) для указанного города.
-        - Предложения отсортированы по дате публикации (по убыванию).
-        - Список полей соответствует краткой форме.
-        - Доступно анонимным и авторизованным клиентам.
-      operationId: getPremiumOffersByCity
-      security:
-        - {}
-        - bearerAuth: []
-      parameters:
-        - $ref: '#/components/parameters/CityParam'
-      responses:
-        '200':
-          $ref: '#/components/responses/PremiumOffersResponse'
-        '400':
-          $ref: '#/components/responses/BadRequestResponse'
 
   /offers/{offerId}/comments:
     get:
@@ -303,6 +303,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFoundResponse'
 
+  /comments:
     post:
       tags:
         - comments
@@ -310,49 +311,18 @@ paths:
       description: |-
         Создает новый комментарий к указанному предложению по аренде.
         - Доступно только авторизованным клиентам.
-        - Автор комментария определяется автоматически по токену.
+        - Автор комментария определяется автоматически по JWT-токену.
         - Дата публикации устанавливается сервисом автоматически.
-        - Редактирование и удаление комментариев не предусмотрено.
-      operationId: addCommentToOffer
+      operationId: createComment
       security:
         - bearerAuth: []
-      parameters:
-        - $ref: '#/components/parameters/OfferIdParam'
       requestBody:
-        description: Данные для добавления комментария
+        description: Данные нового комментария с идентификатором предложения
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateCommentDto'
-      responses:
-        '201':
-          $ref: '#/components/responses/CommentCreatedResponse'
-        '400':
-          $ref: '#/components/responses/BadRequestResponse'
-        '401':
-          $ref: '#/components/responses/UnauthorizedResponse'
-        '404':
-          $ref: '#/components/responses/NotFoundResponse'
-
-  /comments:
-    post:
-      tags:
-        - comments
-      summary: Добавление комментария с передачей ID предложения в теле запроса
-      description: |-
-        Альтернативный маршрут добавления комментария к предложению по аренде.
-        - Доступно только авторизованным клиентам.
-      operationId: createComment
-      security:
-        - bearerAuth: []
-      requestBody:
-        description: Данные комментария с указанием предложения
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateCommentWithOfferDto'
       responses:
         '201':
           $ref: '#/components/responses/CommentCreatedResponse'
@@ -389,7 +359,7 @@ paths:
       description: |-
         Добавляет указанное предложение в список избранных предложений текущего пользователя.
         - Доступно только авторизованным клиентам.
-        - Возвращает обновленный объект предложения.
+        - Возвращает обновленный объект предложения с isFavorite = true.
       operationId: addOfferToFavorites
       security:
         - bearerAuth: []
@@ -441,19 +411,10 @@ components:
       name: offerId
       in: path
       required: true
-      description: Уникальный идентификатор предложения по аренде
+      description: Уникальный идентификатор предложения по аренде (MongoDB ObjectId)
       schema:
         type: string
         example: 647f1f77bcf86cd799439022
-
-    UserIdParam:
-      name: userId
-      in: path
-      required: true
-      description: Уникальный идентификатор пользователя
-      schema:
-        type: string
-        example: 647f1f77bcf86cd799439011
 
     LimitParam:
       name: limit
@@ -480,7 +441,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/UserDto'
+            $ref: '#/components/schemas/UserRdo'
 
     LoggedUserResponse:
       description: Пользователь успешно аутентифицирован
@@ -494,7 +455,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/UserDto'
+            $ref: '#/components/schemas/UserRdo'
 
     AvatarUploadResponse:
       description: Аватар пользователя успешно загружен
@@ -584,7 +545,11 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ValidationErrorResponse'
+            oneOf:
+              - $ref: '#/components/schemas/ErrorResponse'
+              - type: array
+                items:
+                  $ref: '#/components/schemas/ValidationError'
 
     UnauthorizedResponse:
       description: Клиент не авторизован или передан недействительный токен
@@ -594,7 +559,7 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
 
     ForbiddenResponse:
-      description: Доступ запрещен. Клиент не является автором редактируемого/удаляемого ресурса
+      description: Доступ запрещен
       content:
         application/json:
           schema:
@@ -609,13 +574,6 @@ components:
 
     ConflictResponse:
       description: Конфликт данных. Пользователь с указанным адресом email уже зарегистрирован
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ErrorResponse'
-
-    InternalServerErrorResponse:
-      description: Непредвиденная внутренняя ошибка сервера
       content:
         application/json:
           schema:
@@ -675,11 +633,15 @@ components:
         latitude:
           type: number
           format: double
+          minimum: -90
+          maximum: 90
           description: Географическая широта
           example: 48.85661
         longitude:
           type: number
           format: double
+          minimum: -180
+          maximum: 180
           description: Географическая долгота
           example: 2.351499
 
@@ -705,8 +667,7 @@ components:
           example: oliver.conner@gmail.com
         avatar:
           type: string
-          format: uri
-          description: Ссылка или имя файла аватара (.jpg или .png). Необязательное поле. Если не передано, используется изображение по умолчанию.
+          description: Имя файла или ссылка на аватар (.jpg или .png). Необязательное поле.
           example: avatar.jpg
         password:
           type: string
@@ -738,7 +699,7 @@ components:
           description: Пароль пользователя
           example: 123456
 
-    UserDto:
+    UserRdo:
       type: object
       description: Информация о пользователе без конфиденциальных данных
       required:
@@ -764,46 +725,27 @@ components:
           example: oliver.conner@gmail.com
         avatar:
           type: string
-          description: Ссылка на изображение аватара пользователя (или аватар по умолчанию)
-          example: default-avatar.png
+          description: Ссылка или имя файла аватара пользователя (или аватар по умолчанию)
+          example: default-avatar.jpg
         type:
           $ref: '#/components/schemas/UserType'
 
     LoggedUserRdo:
       type: object
-      description: Информация об авторизованном пользователе, дополненная токеном доступа
+      description: Данные ответа при успешной аутентификации пользователя
       required:
-        - id
-        - name
         - email
-        - type
         - token
       properties:
-        id:
-          type: string
-          description: Уникальный идентификатор пользователя
-          example: 647f1f77bcf86cd799439011
-        name:
-          type: string
-          minLength: 1
-          maxLength: 15
-          description: Имя пользователя
-          example: Oliver Conner
         email:
           type: string
           format: email
-          description: Адрес электронной почты
+          description: Адрес электронной почты пользователя
           example: oliver.conner@gmail.com
-        avatar:
-          type: string
-          description: Ссылка на изображение аватара
-          example: default-avatar.png
-        type:
-          $ref: '#/components/schemas/UserType'
         token:
           type: string
           description: Токен авторизации (JWT) для передачи в заголовке Authorization
-          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6Im9saXZlci5jb25uZXI...
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
     AvatarRdo:
       type: object
@@ -814,11 +756,11 @@ components:
         avatar:
           type: string
           description: Путь к сохраненному файлу аватара
-          example: upload-avatar-647f1f.png
+          example: /upload/V1StGXR8_Z5jdHi6B-myT.jpg
 
     CreateOfferDto:
       type: object
-      description: Данные, передаваемые клиентом для создания нового предложения по аренде (3.2, 5.1)
+      description: Данные, передаваемые клиентом для создания нового предложения по аренде
       required:
         - title
         - description
@@ -1040,10 +982,10 @@ components:
           example: false
         rating:
           type: number
-          minimum: 1
+          minimum: 0
           maximum: 5
           multipleOf: 0.1
-          description: Средний рейтинг предложения от 1 до 5 (с 1 знаком после запятой)
+          description: Средний рейтинг предложения (0 при отсутствии комментариев, иначе от 1 до 5 с 1 знаком после запятой)
           example: 4.8
         housingType:
           $ref: '#/components/schemas/HousingType'
@@ -1075,7 +1017,7 @@ components:
             - Air conditioning
             - Washer
         author:
-          $ref: '#/components/schemas/UserDto'
+          $ref: '#/components/schemas/UserRdo'
         commentsCount:
           type: integer
           minimum: 0
@@ -1086,7 +1028,7 @@ components:
 
     ShortOfferRdo:
       type: object
-      description: Краткая информация по предложению для списков (5.4.6, 5.12.5, 5.13.3)
+      description: Краткая информация по предложению для списков
       required:
         - id
         - price
@@ -1139,10 +1081,10 @@ components:
           example: true
         rating:
           type: number
-          minimum: 1
+          minimum: 0
           maximum: 5
           multipleOf: 0.1
-          description: Рейтинг предложения (от 1 до 5)
+          description: Рейтинг предложения (0 при отсутствии комментариев, иначе от 1 до 5)
           example: 4.8
         commentsCount:
           type: integer
@@ -1152,35 +1094,15 @@ components:
 
     CreateCommentDto:
       type: object
-      description: Данные для создания нового комментария к предложению (3.3, 5.7)
+      description: Данные для создания нового комментария к предложению
       required:
-        - text
-        - rating
-      properties:
-        text:
-          type: string
-          minLength: 5
-          maxLength: 1024
-          description: Текст комментария (от 5 до 1024 символов)
-          example: An independent House, strategically located between Rembrand Square and National Opera.
-        rating:
-          type: integer
-          minimum: 1
-          maximum: 5
-          description: Оценка предложения от 1 до 5
-          example: 5
-
-    CreateCommentWithOfferDto:
-      type: object
-      description: Данные для создания комментария с явным указанием ID предложения (5.7)
-      required:
-        - text
-        - rating
         - offerId
+        - text
+        - rating
       properties:
         offerId:
           type: string
-          description: Идентификатор предложения, к которому относится комментарий
+          description: Идентификатор предложения (MongoDB ObjectId)
           example: 647f1f77bcf86cd799439022
         text:
           type: string
@@ -1197,7 +1119,7 @@ components:
 
     CommentRdo:
       type: object
-      description: Объект комментария (3.3, 5.6.4, 5.7.5)
+      description: Объект комментария
       required:
         - id
         - text
@@ -1227,14 +1149,13 @@ components:
           description: Оценка от 1 до 5
           example: 5
         author:
-          $ref: '#/components/schemas/UserDto'
+          $ref: '#/components/schemas/UserRdo'
 
     ValidationError:
       type: object
-      description: Детализированное описание ошибки валидации конкретного поля
+      description: Ошибка валидации поля, возвращаемая class-validator
       required:
         - property
-        - message
       properties:
         property:
           type: string
@@ -1243,36 +1164,21 @@ components:
         value:
           description: Переданное невалидное значение
           example: 50
-        message:
-          type: string
-          description: Описание ошибки валидации
-          example: Price must be at least 100
-
-    ValidationErrorResponse:
-      type: object
-      description: Структура ответа при ошибке валидации входящих данных (400 Bad Request)
-      required:
-        - error
-        - message
-        - details
-      properties:
-        error:
-          type: string
-          description: Тип или статус ошибки
-          example: Bad Request
-        message:
-          type: string
-          description: Общее описание ошибки
-          example: Validation error on incoming data
-        details:
+        constraints:
+          type: object
+          additionalProperties:
+            type: string
+          description: Словарь нарушенных правил валидации
+          example:
+            min: Minimum price is 100
+        children:
           type: array
-          description: Список ошибок по полям
           items:
             $ref: '#/components/schemas/ValidationError'
 
     ErrorResponse:
       type: object
-      description: Стандартный формат ошибки сервиса
+      description: Стандартный формат ошибки сервиса (ErrorRdo)
       required:
         - error
         - message

@@ -15,9 +15,6 @@ export class CreateCommentDto {
   @Max(COMMENT_CONFIG.rating.max, { message: messages.rating.maxValue })
   public rating!: number;
 
-  @IsMongoId({ message: messages.authorId.invalidId })
-  public authorId!: TId;
-
   @IsMongoId({ message: messages.offerId.invalidId })
   public offerId!: TId;
 }

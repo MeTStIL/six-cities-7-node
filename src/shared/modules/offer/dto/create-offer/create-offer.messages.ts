@@ -51,8 +51,5 @@ export const CREATE_OFFER_VALIDATOR_MESSAGES = {
     duplicate: 'Amenities must be unique',
     invalidItem: `Each amenity must be one of ${AVAILABLE_AMENITIES.join(', ')}`,
   },
-  authorId: {
-    invalidId: 'authorId must be a valid MongoDB ObjectId',
-  },
   location: OFFER_LOCATION_VALIDATOR_MESSAGES,
 } as const;

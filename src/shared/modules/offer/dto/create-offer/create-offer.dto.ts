@@ -8,7 +8,6 @@ import {
   IsBoolean,
   IsIn,
   IsInt,
-  IsMongoId,
   IsObject,
   IsString,
   Matches,
@@ -76,9 +75,6 @@ export class CreateOfferDto {
   @ArrayUnique({ message: messages.amenities.duplicate })
   @IsIn(AVAILABLE_AMENITIES, { each: true, message: messages.amenities.invalidItem })
   public amenities!: Array<TAmenity>;
-
-  @IsMongoId({ message: messages.authorId.invalidId })
-  public authorId!: string;
 
   @IsObject({ message: messages.location.invalidFormat })
   @ValidateNested({ message: messages.location.invalidFormat })
