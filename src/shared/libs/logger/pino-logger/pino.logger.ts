@@ -1,23 +1,22 @@
 import { Logger as PinoInstance, pino, transport } from 'pino';
 import { ILogger } from '../logger.interface';
 import { injectable } from 'inversify';
-import { getCurrentModuleDirectoryPath } from '../../../helpers';
 import { resolve } from 'node:path';
+
+const LOG_FILE_PATH = 'logs/rest.log';
 
 @injectable()
 export class PinoLogger implements ILogger {
   private readonly logger: PinoInstance;
 
   constructor() {
-    const modulePath = getCurrentModuleDirectoryPath();
-    const logFilePath = 'logs/rest.log';
-    const destination = resolve(modulePath, '../../../', logFilePath);
+    const destination = resolve(process.cwd(), LOG_FILE_PATH);
 
     const multiTransport = transport({
       targets: [
         {
           target: 'pino/file',
-          options: { destination },
+          options: { destination, mkdir: true },
           level: 'debug',
         },
         {

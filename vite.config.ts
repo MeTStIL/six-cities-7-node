@@ -8,7 +8,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         'main.cli': 'src/main.cli.ts',
-        'main': 'src/main.ts',
+        'main.rest': 'src/main.rest.ts',
       },
     },
   },

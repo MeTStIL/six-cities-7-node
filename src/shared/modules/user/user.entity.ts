@@ -1,6 +1,6 @@
 import type { TUser } from '../../types';
 import { prop, defaultClasses, modelOptions, getModelForClass, PropType, type Ref } from '@typegoose/typegoose';
-import { USER_CONFIG } from '../../constants';
+import { DEFAULT_AVATAR_FILE_NAME, USER_CONFIG } from '../../constants';
 import { createSHA256 } from '../../helpers';
 import type { OfferEntity } from '../offer';
 
@@ -14,7 +14,7 @@ export class UserEntity extends defaultClasses.TimeStamps implements TUser {
   @prop({ required: true, unique: true, type: () => String })
   public email: string;
 
-  @prop({ required: false, default: 'default-avatar.jpg', type: () => String })
+  @prop({ required: false, default: DEFAULT_AVATAR_FILE_NAME, type: () => String })
   public avatar?: string;
 
   @prop({
@@ -49,14 +49,10 @@ export class UserEntity extends defaultClasses.TimeStamps implements TUser {
     this.password = createSHA256(password, salt);
   }
 
-  public getPassword() {
-    return this.password;
-  }
-
   public verifyPassword(password: string, salt: string) {
     const hashPassword = createSHA256(password, salt);
 
-    return hashPassword === this.getPassword();
+    return hashPassword === this.password;
   }
 }
 

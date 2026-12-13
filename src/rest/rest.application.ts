@@ -39,7 +39,7 @@ export class RestApplication {
     return this.config.get(key);
   }
 
-  private async _initDb() {
+  private async _initDatabase() {
     const mongoUri = getMongoUri({
       username: this._getConfigField('DB_USER'),
       password: this._getConfigField('DB_PASSWORD'),
@@ -86,7 +86,7 @@ export class RestApplication {
     this.logger.info(`Get value from env $PORT: ${this.config.get('PORT')}`);
 
     this.logger.info('Init database...');
-    await this._initDb();
+    await this._initDatabase();
     this.logger.info('Init database completed');
 
     this.logger.info('Init app-level middleware...');
@@ -99,7 +99,7 @@ export class RestApplication {
 
     this.logger.info('Init exception filters...');
     await this._initExceptionFilters();
-    this.logger.info('Exception filters initialization compleated');
+    this.logger.info('Exception filters initialization completed');
 
     this.logger.info('Try to init server...');
     await this._initServer();

@@ -1,5 +1,5 @@
-import { TAmenity, TCity, THousing } from '../types';
-import { AVAILABLE_AMENITIES, AVAILABLE_CITIES, AVAILABLE_HOUSING } from '../constants';
+import { TCity, THousing } from '../types';
+import { AVAILABLE_CITIES, AVAILABLE_HOUSING } from '../constants';
 
 export const getRandomInteger = (first: number, second: number): number => {
   const min = Math.min(first, second);
@@ -43,4 +43,3 @@ export const getRandomBoolean = (): boolean => getRandomElement<boolean>([true, 
 
 export const getRandomCity = (): TCity => getRandomElement(AVAILABLE_CITIES);
 export const getRandomHousing = (): THousing => getRandomElement(AVAILABLE_HOUSING);
-export const getRandomAmenity = (): TAmenity => getRandomElement(AVAILABLE_AMENITIES);

@@ -27,10 +27,10 @@ export class FavoriteController extends BaseController {
 
     this.logger.info('Register routes for FavoriteController...');
 
-    this.addPrivateRoute({ path: '/', method: HttpMethod.GET, handler: this.index });
+    this.addPrivateRoute({ path: '/', method: HttpMethod.Get, handler: this.index });
     this.addPrivateRoute({
       path: '/:offerId',
-      method: HttpMethod.POST,
+      method: HttpMethod.Post,
       middlewares: [
         new ValidateObjectIdMiddleware('offerId'),
         new DocumentExistMiddleware(this.offerService, 'Offer', 'offerId'),
@@ -39,7 +39,7 @@ export class FavoriteController extends BaseController {
     });
     this.addPrivateRoute({
       path: '/:offerId',
-      method: HttpMethod.DELETE,
+      method: HttpMethod.Delete,
       middlewares: [
         new ValidateObjectIdMiddleware('offerId'),
         new DocumentExistMiddleware(this.offerService, 'Offer', 'offerId'),
@@ -62,14 +62,14 @@ export class FavoriteController extends BaseController {
   }
 
   public create(req: TFavoriteOfferRequest, res: TResponse<OfferRdo>): Promise<void> {
-    return this.updateFavorite(req, res, true);
+    return this.updateStatus(req, res, true);
   }
 
   public delete(req: TFavoriteOfferRequest, res: TResponse<OfferRdo>): Promise<void> {
-    return this.updateFavorite(req, res, false);
+    return this.updateStatus(req, res, false);
   }
 
-  private async updateFavorite(
+  private async updateStatus(
     { params, tokenPayload }: TFavoriteOfferRequest,
     res: TResponse<OfferRdo>,
     isFavorite: boolean,

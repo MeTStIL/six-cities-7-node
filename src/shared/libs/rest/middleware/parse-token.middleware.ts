@@ -8,8 +8,11 @@ import { isObjectIdOrHexString } from 'mongoose';
 import { HttpError } from '../errors';
 import { StatusCodes } from 'http-status-codes';
 
-const AUTHORIZATION_SPLIT_SYMBOL = ' ';
-const BEARER_SCHEME = 'bearer';
+const CONFIG = {
+  splitSymbol: ' ',
+  bearerScheme: 'bearer',
+  partsCount: 2,
+} as const;
 
 const isTokenPayload = (payload: unknown): payload is TTokenPayload =>
   typeof payload === 'object' &&
@@ -30,22 +33,22 @@ export class ParseTokenMiddleware implements IMiddleware {
       return next();
     }
 
-    const parts = authorizationHeader.trim().split(AUTHORIZATION_SPLIT_SYMBOL);
-    const [scheme, token] = parts;
-
-    if (parts.length !== 2 || scheme.toLowerCase() !== BEARER_SCHEME || !token) {
-      return next(new HttpError(StatusCodes.UNAUTHORIZED, 'Invalid token', 'ParseTokenMiddleware'));
-    }
-
     try {
-      const { payload } = await jwtVerify(token, createSecretKey(this.jwtSecret, 'utf-8'));
+      const parts = authorizationHeader.trim().split(CONFIG.splitSymbol);
+      const [scheme, token] = parts;
 
-      if (isTokenPayload(payload)) {
-        req.tokenPayload = { id: payload.id, email: payload.email };
-        return next();
+      if (parts.length !== CONFIG.partsCount || scheme.toLowerCase() !== CONFIG.bearerScheme || !token) {
+        throw new Error('Invalid authorization header');
       }
 
-      return next(new HttpError(StatusCodes.UNAUTHORIZED, 'Invalid token', 'ParseTokenMiddleware'));
+      const { payload } = await jwtVerify(token, createSecretKey(this.jwtSecret, 'utf-8'));
+
+      if (!isTokenPayload(payload)) {
+        throw new Error('Invalid token payload');
+      }
+
+      req.tokenPayload = { id: payload.id, email: payload.email };
+      return next();
     } catch {
       return next(new HttpError(StatusCodes.UNAUTHORIZED, 'Invalid token', 'ParseTokenMiddleware'));
     }

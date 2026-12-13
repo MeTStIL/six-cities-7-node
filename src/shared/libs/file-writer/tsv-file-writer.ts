@@ -12,14 +12,21 @@ export class TsvFileWriter implements IFileWriter {
     });
   }
 
-  public async write(row: string): Promise<unknown> {
+  public async write(row: string): Promise<void> {
     const writeSuccess = this.stream.write(`${row}\n`);
     if (!writeSuccess) {
-      return new Promise((resolve) => {
-        this.stream.once('drain', () => resolve(true));
+      return new Promise((resolve, reject) => {
+        this.stream.once('drain', () => resolve());
+        this.stream.once('error', reject);
       });
     }
+  }
 
-    return Promise.resolve();
+  public async close(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      this.stream.once('finish', () => resolve());
+      this.stream.once('error', reject);
+      this.stream.end();
+    });
   }
 }

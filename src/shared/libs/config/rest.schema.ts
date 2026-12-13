@@ -57,7 +57,7 @@ export const REST_SCHEMA_CONFIG = convict<IRestSchema>({
     doc: `${DB_NAME} name`,
     format: String,
     env: 'DB_NAME',
-    default: 'buy-and-sell',
+    default: 'six-cities',
   },
   UPLOAD_DIRECTORY: {
     doc: 'Directory for upload files',

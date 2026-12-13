@@ -41,17 +41,17 @@ export class OfferController extends BaseController {
 
     this.logger.info('Register routes for OfferController...');
 
-    this.addRoute({ path: '/', method: HttpMethod.GET, handler: this.index });
+    this.addRoute({ path: '/', method: HttpMethod.Get, handler: this.index });
     this.addPrivateRoute({
       path: '/',
-      method: HttpMethod.POST,
+      method: HttpMethod.Post,
       middlewares: [new ValidateDtoMiddleware(CreateOfferDto)],
       handler: this.create,
     });
-    this.addRoute({ path: '/premium/:city', method: HttpMethod.GET, handler: this.premium });
+    this.addRoute({ path: '/premium/:city', method: HttpMethod.Get, handler: this.getPremium });
     this.addRoute({
       path: '/:offerId',
-      method: HttpMethod.GET,
+      method: HttpMethod.Get,
       middlewares: [
         new ValidateObjectIdMiddleware('offerId'),
         new DocumentExistMiddleware(this.offerService, 'Offer', 'offerId'),
@@ -60,7 +60,7 @@ export class OfferController extends BaseController {
     });
     this.addPrivateRoute({
       path: '/:offerId',
-      method: HttpMethod.PATCH,
+      method: HttpMethod.Patch,
       middlewares: [
         new ValidateObjectIdMiddleware('offerId'),
         new ValidateDtoMiddleware(UpdateOfferDto),
@@ -71,7 +71,7 @@ export class OfferController extends BaseController {
     });
     this.addPrivateRoute({
       path: '/:offerId',
-      method: HttpMethod.DELETE,
+      method: HttpMethod.Delete,
       middlewares: [
         new ValidateObjectIdMiddleware('offerId'),
         new DocumentExistMiddleware(this.offerService, 'Offer', 'offerId'),
@@ -81,7 +81,7 @@ export class OfferController extends BaseController {
     });
     this.addRoute({
       path: '/:offerId/comments',
-      method: HttpMethod.GET,
+      method: HttpMethod.Get,
       middlewares: [
         new ValidateObjectIdMiddleware('offerId'),
         new DocumentExistMiddleware(this.offerService, 'Offer', 'offerId'),
@@ -104,7 +104,7 @@ export class OfferController extends BaseController {
       this.offerService.find(count),
       this.getFavoriteIds(tokenPayload?.id),
     ]);
-    this.ok(res, this.toShortOffers(offers, favoriteIds));
+    this.ok(res, OfferController.mapToShortRdo(offers, favoriteIds));
   }
 
   public async create({ body, tokenPayload }: TCreateOfferRequest, res: TResponse<OfferRdo>): Promise<void> {
@@ -113,7 +113,7 @@ export class OfferController extends BaseController {
     this.created(res, { ...fillDTO(OfferRdo, offer), isFavorite: false });
   }
 
-  public async premium(
+  public async getPremium(
     { params, tokenPayload }: TPremiumOffersRequest,
     res: TResponse<Array<ShortOfferRdo>>,
   ): Promise<void> {
@@ -125,7 +125,7 @@ export class OfferController extends BaseController {
       this.offerService.findPremiumByCity(params.city),
       this.getFavoriteIds(tokenPayload?.id),
     ]);
-    this.ok(res, this.toShortOffers(offers, favoriteIds));
+    this.ok(res, OfferController.mapToShortRdo(offers, favoriteIds));
   }
 
   public async show({ params, tokenPayload }: TOfferDetailsRequest, res: TResponse<OfferRdo>): Promise<void> {
@@ -174,7 +174,7 @@ export class OfferController extends BaseController {
     return new Set(user?.favorites.map(String));
   }
 
-  private toShortOffers(
+  private static mapToShortRdo(
     offers: Awaited<ReturnType<IOfferService['find']>>,
     favoriteIds: ReadonlySet<string>,
   ): Array<ShortOfferRdo> {

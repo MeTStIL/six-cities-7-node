@@ -40,21 +40,21 @@ export class UserController extends BaseController {
 
     this.addRoute({
       path: '/register',
-      method: HttpMethod.POST,
+      method: HttpMethod.Post,
       middlewares: [new ValidateDtoMiddleware(CreateUserDto)],
       handler: this.create,
     });
     this.addRoute({
       path: '/login',
-      method: HttpMethod.POST,
+      method: HttpMethod.Post,
       middlewares: [new ValidateDtoMiddleware(LoginUserDto)],
       handler: this.login,
     });
-    this.addPrivateRoute({ path: '/check', method: HttpMethod.GET, handler: this.checkAuthenticate });
-    this.addPrivateRoute({ path: '/logout', method: HttpMethod.DELETE, handler: this.logout });
+    this.addPrivateRoute({ path: '/check', method: HttpMethod.Get, handler: this.checkAuthenticate });
+    this.addPrivateRoute({ path: '/logout', method: HttpMethod.Delete, handler: this.logout });
     this.addPrivateRoute({
       path: '/avatar',
-      method: HttpMethod.POST,
+      method: HttpMethod.Post,
       middlewares: [new UploadFileMiddleware(this.configService.get('UPLOAD_DIRECTORY'), 'avatar')],
       handler: this.uploadAvatar,
     });

@@ -1,7 +1,6 @@
 export const enum HttpMethod {
-  GET = 'get',
-  POST = 'post',
-  DELETE = 'delete',
-  PATCH = 'patch',
-  PUT = 'put',
+  Get = 'get',
+  Post = 'post',
+  Delete = 'delete',
+  Patch = 'patch',
 }

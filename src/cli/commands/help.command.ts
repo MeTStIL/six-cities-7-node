@@ -15,7 +15,7 @@ export class HelpCommand implements ICommand {
         Команды:
             --help:                                                         # печатает этот текст
             --version:                                                      # выводит номер версии
-            --import <path> <login> <password> <host> <database> <salt>:    # импортирует данные из ${DB_NAME}
+            --import <path> <login> <password> <host> <database> <salt>:    # импортирует данные из TSV в ${DB_NAME}
             --generate <n> <path> <url>                                     # генерирует произвольное количество тестовых данных
     `);
   }

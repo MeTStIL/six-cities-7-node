@@ -22,7 +22,7 @@ export class CommentController extends BaseController {
 
     this.addPrivateRoute({
       path: '/',
-      method: HttpMethod.POST,
+      method: HttpMethod.Post,
       middlewares: [new ValidateDtoMiddleware(CreateCommentDto)],
       handler: this.create,
     });

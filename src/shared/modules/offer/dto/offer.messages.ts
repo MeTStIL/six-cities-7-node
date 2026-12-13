@@ -1,7 +1,7 @@
-import { AVAILABLE_AMENITIES, AVAILABLE_CITIES, AVAILABLE_HOUSING, OFFER_CONFIG } from '../../../../constants';
-import { OFFER_LOCATION_VALIDATOR_MESSAGES } from '../location/location.messages';
+import { AVAILABLE_AMENITIES, AVAILABLE_CITIES, AVAILABLE_HOUSING, OFFER_CONFIG } from '../../../constants';
+import { OFFER_LOCATION_VALIDATOR_MESSAGES } from './location/location.messages';
 
-export const UPDATE_OFFER_VALIDATOR_MESSAGES = {
+export const OFFER_VALIDATOR_MESSAGES = {
   title: {
     invalidFormat: 'Title must be a non-empty string',
     minLength: `Minimum title length must be ${OFFER_CONFIG.title.min}`,

@@ -9,8 +9,8 @@ export class CLIApplication {
 
   constructor(private readonly defaultCommand: string = '--help') {}
 
-  public registerCommands(commandList: Array<ICommand>): void {
-    commandList.forEach((command) => {
+  public registerCommands(commands: Array<ICommand>): void {
+    commands.forEach((command) => {
       if (Object.hasOwn(this.commands, command.getName())) {
         throw new Error(`Command ${command.getName()} is already registered`);
       }
@@ -29,11 +29,16 @@ export class CLIApplication {
     return this.commands[this.defaultCommand];
   }
 
-  public processCommand(argv: Array<string>): void {
-    const parsedCommand = CommandParser.parse(argv);
+  public async processCommand(cliArguments: Array<string>): Promise<void> {
+    const parsedCommand = CommandParser.parse(cliArguments);
     const [commandName] = Object.keys(parsedCommand);
     const command = this.getCommand(commandName);
     const commandArguments = parsedCommand[commandName] ?? [];
-    command.execute(...commandArguments).catch(printError);
+
+    try {
+      await command.execute(...commandArguments);
+    } catch (error: unknown) {
+      printError(error);
+    }
   }
 }

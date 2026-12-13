@@ -1,6 +1,6 @@
 import type { NextFunction } from 'express';
-import { getObjectId } from '../../../helpers/requests';
-import type { TRequest, TResponse } from '../types/requests.type';
+import { getObjectId } from '../../../helpers';
+import type { TRequest, TResponse } from '../types';
 import type { IMiddleware } from './middleware.interface';
 
 export class ValidateObjectIdMiddleware implements IMiddleware {

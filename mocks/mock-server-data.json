@@ -25,12 +25,12 @@
       "preview-image6.jpg"
     ],
     "images": [
-      "first-image1.jpg;second-image1.jpg",
-      "first-image2.jpg;second-image2.jpg;third-image2.jpg;fourth-image2.jpg",
-      "first-image3.jpg",
-      "first-image4.jpg;second-image4.jpg;third-image4.jpg;fourth-image4.jpg;fifth-image4.jpg",
-      "first-image5.jpg;second-image5.jpg;third-image5.jpg",
-      "first-image6.jpg;second-image6.jpg;third-image6.jpg;fourth-image6.jpg"
+      "first-image1.jpg;second-image1.jpg;third-image1.jpg;fourth-image1.jpg;fifth-image1.jpg;sixth-image1.jpg",
+      "first-image2.jpg;second-image2.jpg;third-image2.jpg;fourth-image2.jpg;fifth-image2.jpg;sixth-image2.jpg",
+      "first-image3.jpg;second-image3.jpg;third-image3.jpg;fourth-image3.jpg;fifth-image3.jpg;sixth-image3.jpg",
+      "first-image4.jpg;second-image4.jpg;third-image4.jpg;fourth-image4.jpg;fifth-image4.jpg;sixth-image4.jpg",
+      "first-image5.jpg;second-image5.jpg;third-image5.jpg;fourth-image5.jpg;fifth-image5.jpg;sixth-image5.jpg",
+      "first-image6.jpg;second-image6.jpg;third-image6.jpg;fourth-image6.jpg;fifth-image6.jpg;sixth-image6.jpg"
     ],
     "authors": ["Marmok Boss", "Slava Buster", "Oleg Coffie", "Iliya Exile", "Vanya Dmitri", "Temny Prince"],
     "emails": [

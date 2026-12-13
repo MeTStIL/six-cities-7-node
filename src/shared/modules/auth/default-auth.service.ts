@@ -5,7 +5,7 @@ import { IConfig, ILogger, IRestSchema } from '../../libs';
 import { IUserService, LoginUserDto, UserEntity } from '../user';
 import * as crypto from 'node:crypto';
 import { TTokenPayload } from './types';
-import { JWT_ALGORITHM, JWT_EXPIRED } from './auth.constants';
+import { JWT_CONFIG } from './auth.constants';
 import { SignJWT } from 'jose';
 import { UserNotFoundException, UserPasswordIncorrectException } from './exceptions';
 
@@ -29,9 +29,9 @@ export class DefaultAuthService implements IAuthService {
     this.logger.info(`Create token for ${user.email}`);
 
     return new SignJWT(tokenPayload)
-      .setProtectedHeader({ alg: JWT_ALGORITHM })
+      .setProtectedHeader({ alg: JWT_CONFIG.algorithm })
       .setIssuedAt()
-      .setExpirationTime(JWT_EXPIRED)
+      .setExpirationTime(JWT_CONFIG.expired)
       .sign(secretKey);
   }
 
