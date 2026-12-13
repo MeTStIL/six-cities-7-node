@@ -6,14 +6,6 @@ export class PremiumOfferParamsDto {
   public city!: string;
 }
 
-export class OfferViewerQueryDto {
-  public userId?: string;
-}
-
-export class OfferListQueryDto extends OfferViewerQueryDto {
+export class OfferListQueryDto {
   public limit?: string;
-}
-
-export class FavoriteQueryDto {
-  public userId!: string;
 }

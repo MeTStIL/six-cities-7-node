@@ -7,6 +7,10 @@ export const Component = {
 
   DatabaseClient: Symbol.for('DatabaseClient'),
 
+  // Auth
+  AuthService: Symbol.for('AuthService'),
+  AuthExceptionFilter: Symbol.for('AuthExceptionFilter'),
+
   // User
   UserService: Symbol.for('UserService'),
   UserModel: Symbol.for('UserModel'),

@@ -1,3 +1,4 @@
-export const DEFAULT_OFFERS_COUNT = 60;
-
-export const DEFAULT_PREMIUM_OFFERS_COUNT = 3;
+export const DEFAULT_OFFERS_COUNT_CONFIG = {
+  common: 60,
+  premium: 3,
+} as const;

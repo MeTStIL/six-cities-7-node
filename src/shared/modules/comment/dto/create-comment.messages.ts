@@ -11,9 +11,6 @@ export const CREATE_COMMENT_VALIDATOR_MESSAGES = {
     minValue: `Minimum rating is ${COMMENT_CONFIG.rating.min}`,
     maxValue: `Maximum rating is ${COMMENT_CONFIG.rating.max}`,
   },
-  authorId: {
-    invalidId: 'authorId must be a valid MongoDB ObjectId',
-  },
   offerId: {
     invalidId: 'offerId must be a valid MongoDB ObjectId',
   },

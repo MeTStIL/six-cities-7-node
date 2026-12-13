@@ -5,8 +5,10 @@ import { Component } from '../../types';
 import { ILogger } from '../logger';
 import { setTimeout } from 'node:timers/promises';
 
-const RETRY_COUNT = 5;
-const RETRY_TIMEOUT = 1000;
+const CONFIG = {
+  retryCount: 5,
+  retryTimeout: 1000,
+} as const;
 
 @injectable()
 export class MongoDatabaseClient implements IDatabaseClient {
@@ -29,7 +31,7 @@ export class MongoDatabaseClient implements IDatabaseClient {
     this.logger.info('Trying to connect to MongoDB…');
 
     let attempt = 0;
-    while (attempt < RETRY_COUNT) {
+    while (attempt < CONFIG.retryCount) {
       try {
         this.mongoose = await Mongoose.connect(uri);
         this.isConnected = true;
@@ -40,11 +42,11 @@ export class MongoDatabaseClient implements IDatabaseClient {
 
         this.logger.error(`Failed to connect to the database. Attempt ${attempt}`, error as Error);
 
-        await setTimeout(RETRY_TIMEOUT);
+        await setTimeout(CONFIG.retryTimeout);
       }
     }
 
-    throw new Error(`Unable to establish database connection after ${RETRY_COUNT}`);
+    throw new Error(`Unable to establish database connection after ${CONFIG.retryCount}`);
   }
 
   public async disconnect(): Promise<void> {

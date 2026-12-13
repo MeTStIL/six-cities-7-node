@@ -4,7 +4,7 @@ import { DB_NAME } from '../../constants';
 
 convict.addFormats(validator);
 
-export type TRestSchema = {
+export interface IRestSchema {
   PORT: number;
   SALT: string;
   DB_HOST: string;
@@ -13,9 +13,10 @@ export type TRestSchema = {
   DB_PORT: string;
   DB_NAME: string;
   UPLOAD_DIRECTORY: string;
-};
+  JWT_SECRET: string;
+}
 
-export const REST_SCHEMA_CONFIG = convict<TRestSchema>({
+export const REST_SCHEMA_CONFIG = convict<IRestSchema>({
   PORT: {
     doc: 'Port for incoming connections',
     format: 'port',
@@ -56,12 +57,18 @@ export const REST_SCHEMA_CONFIG = convict<TRestSchema>({
     doc: `${DB_NAME} name`,
     format: String,
     env: 'DB_NAME',
-    default: 'buy-and-sell',
+    default: 'six-cities',
   },
   UPLOAD_DIRECTORY: {
     doc: 'Directory for upload files',
     format: String,
     env: 'UPLOAD_DIRECTORY',
+    default: null,
+  },
+  JWT_SECRET: {
+    doc: 'Secret for sign JWT',
+    format: String,
+    env: 'JWT_SECRET',
     default: null,
   },
 });

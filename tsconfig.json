@@ -23,6 +23,6 @@
     "types": ["node"],
     "lib": ["ES2022"]
   },
-  "include": ["src/**/*.ts"],
+  "include": ["src/**/*.ts", "custom.d.ts"],
   "exclude": ["node_modules", "**/*.test.ts"]
 }

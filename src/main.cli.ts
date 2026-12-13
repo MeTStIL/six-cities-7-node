@@ -2,7 +2,7 @@
 import 'reflect-metadata';
 import { CLIApplication, GenerateCommand, HelpCommand, ImportCommand, VersionCommand } from './cli';
 
-function bootstrap() {
+async function bootstrap() {
   const cliApplication = new CLIApplication();
   cliApplication.registerCommands([
     new HelpCommand(),
@@ -11,7 +11,7 @@ function bootstrap() {
     new GenerateCommand(),
   ]);
 
-  cliApplication.processCommand(process.argv);
+  await cliApplication.processCommand(process.argv);
 }
 
 bootstrap();

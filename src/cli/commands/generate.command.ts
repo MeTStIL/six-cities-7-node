@@ -22,8 +22,12 @@ export class GenerateCommand implements ICommand {
     const tsvOfferGenerator = new TsvOfferGenerator(this.initialData);
     const tsvFileWriter = new TsvFileWriter(filepath);
 
-    for (let i = 0; i < offerCount; i++) {
-      await tsvFileWriter.write(tsvOfferGenerator.generate());
+    try {
+      for (let i = 0; i < offerCount; i++) {
+        await tsvFileWriter.write(tsvOfferGenerator.generate());
+      }
+    } finally {
+      await tsvFileWriter.close();
     }
   }
 

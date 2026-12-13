@@ -8,6 +8,7 @@
 
 .DS_Store
 coverage
+/logs
 *.log
 
 .npmrc
@@ -15,3 +16,5 @@ coverage
 .env
 
 /upload/
+/logs/
+/mocks/data

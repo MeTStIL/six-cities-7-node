@@ -4,7 +4,7 @@ import { Component, SortType } from '../../types';
 import type { ILogger } from '../../libs';
 import type { types } from '@typegoose/typegoose';
 import type { OfferEntity } from './offer.entity';
-import { DEFAULT_OFFERS_COUNT, DEFAULT_PREMIUM_OFFERS_COUNT } from './offer.constants';
+import { DEFAULT_OFFERS_COUNT_CONFIG } from './offer.constants';
 
 @injectable()
 export class DefaultOfferService implements IOfferService {
@@ -39,7 +39,7 @@ export class DefaultOfferService implements IOfferService {
     this.offerModel
       .find()
       .sort({ postDate: SortType.Down })
-      .limit(limit ?? DEFAULT_OFFERS_COUNT)
+      .limit(limit ?? DEFAULT_OFFERS_COUNT_CONFIG.common)
       .populate('authorId')
       .exec();
 
@@ -47,7 +47,7 @@ export class DefaultOfferService implements IOfferService {
     this.offerModel
       .find({ city, isPremium: true })
       .sort({ postDate: SortType.Down })
-      .limit(limit ?? DEFAULT_PREMIUM_OFFERS_COUNT)
+      .limit(limit ?? DEFAULT_OFFERS_COUNT_CONFIG.premium)
       .populate('authorId')
       .exec();
 
@@ -93,4 +93,7 @@ export class DefaultOfferService implements IOfferService {
   };
 
   public exist: IOfferService['exist'] = async (offerId) => (await this.offerModel.exists({ _id: offerId })) !== null;
+
+  public isAuthor: IOfferService['isAuthor'] = async (offerId, authorId) =>
+    (await this.offerModel.exists({ _id: offerId, authorId })) !== null;
 }

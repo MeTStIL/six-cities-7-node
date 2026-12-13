@@ -2,9 +2,10 @@ import { injectable } from 'inversify';
 import type { IController } from './controller.interface';
 import type { ILogger } from '../../logger';
 import asyncHandler from 'express-async-handler';
-import type { IRoute, TResponse } from '../types';
+import type { IPrivateRoute, IRoute, TResponse } from '../types';
 import { Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
+import { PrivateRouteMiddleware } from '../middleware';
 
 const DEFAULT_CONTENT_TYPE = 'application/json';
 
@@ -22,8 +23,8 @@ export abstract class BaseController implements IController {
 
   public addRoute<P, R, B, Q>(route: IRoute<P, R, B, Q>): void {
     const expressRoute = this._router.route(route.path);
-    const middlewares = (route.middlewares ?? []).map(
-      (middleware) => asyncHandler(middleware.execute.bind(middleware)),
+    const middlewares = (route.middlewares ?? []).map((middleware) =>
+      asyncHandler(middleware.execute.bind(middleware)),
     );
     const handler = asyncHandler(route.handler.bind(this));
 
@@ -32,6 +33,14 @@ export abstract class BaseController implements IController {
     }
     expressRoute[route.method](handler);
     this.logger.info(`Route registered: ${route.method.toUpperCase()} ${route.path}`);
+  }
+
+  public addPrivateRoute<P, R, B, Q>(route: IPrivateRoute<P, R, B, Q>): void {
+    this.addRoute({
+      ...route,
+      middlewares: [new PrivateRouteMiddleware(), ...(route.middlewares ?? [])],
+      handler: route.handler as IRoute<P, R, B, Q>['handler'],
+    });
   }
 
   public send<T>(res: TResponse<T>, statusCode: number, data: T): void {

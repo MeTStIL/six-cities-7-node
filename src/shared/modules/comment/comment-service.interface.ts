@@ -6,7 +6,7 @@ import { TId } from '../../types';
 type TDocumentCommentEntity = DocumentType<CommentEntity>;
 
 export interface ICommentService {
-  create: (dto: CreateCommentDto) => Promise<TDocumentCommentEntity>;
+  create: (dto: CreateCommentDto & { authorId: TId }) => Promise<TDocumentCommentEntity>;
   findByOfferId: (offerId: TId, limit?: number) => Promise<Array<TDocumentCommentEntity>>;
   deleteByOfferId: (offerId: TId) => Promise<number>;
 }

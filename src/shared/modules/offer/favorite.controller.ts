@@ -1,6 +1,6 @@
 import { inject, injectable } from 'inversify';
 import { StatusCodes } from 'http-status-codes';
-import { fillDTO, getObjectId } from '../../helpers';
+import { fillDTO } from '../../helpers';
 import {
   BaseController,
   DocumentExistMiddleware,
@@ -27,19 +27,19 @@ export class FavoriteController extends BaseController {
 
     this.logger.info('Register routes for FavoriteController...');
 
-    this.addRoute({ path: '/', method: HttpMethod.GET, handler: this.index });
-    this.addRoute({
+    this.addPrivateRoute({ path: '/', method: HttpMethod.Get, handler: this.index });
+    this.addPrivateRoute({
       path: '/:offerId',
-      method: HttpMethod.POST,
+      method: HttpMethod.Post,
       middlewares: [
         new ValidateObjectIdMiddleware('offerId'),
         new DocumentExistMiddleware(this.offerService, 'Offer', 'offerId'),
       ],
       handler: this.create,
     });
-    this.addRoute({
+    this.addPrivateRoute({
       path: '/:offerId',
-      method: HttpMethod.DELETE,
+      method: HttpMethod.Delete,
       middlewares: [
         new ValidateObjectIdMiddleware('offerId'),
         new DocumentExistMiddleware(this.offerService, 'Offer', 'offerId'),
@@ -48,10 +48,10 @@ export class FavoriteController extends BaseController {
     });
   }
 
-  public async index({ query }: TFavoriteListRequest, res: TResponse<Array<ShortOfferRdo>>): Promise<void> {
-    const user = await this.userService.findById(getObjectId(query.userId, 'userId'));
+  public async index({ tokenPayload }: TFavoriteListRequest, res: TResponse<Array<ShortOfferRdo>>): Promise<void> {
+    const user = await this.userService.findById(tokenPayload.id);
     if (!user) {
-      throw new HttpError(StatusCodes.NOT_FOUND, 'User was not found.');
+      throw new HttpError(StatusCodes.UNAUTHORIZED, 'Unauthorized', 'FavoriteController');
     }
 
     const offers = await this.offerService.findManyByIds(user.favorites.map(String));
@@ -62,19 +62,18 @@ export class FavoriteController extends BaseController {
   }
 
   public create(req: TFavoriteOfferRequest, res: TResponse<OfferRdo>): Promise<void> {
-    return this.updateFavorite(req, res, true);
+    return this.updateStatus(req, res, true);
   }
 
   public delete(req: TFavoriteOfferRequest, res: TResponse<OfferRdo>): Promise<void> {
-    return this.updateFavorite(req, res, false);
+    return this.updateStatus(req, res, false);
   }
 
-  private async updateFavorite(
-    { params, query }: TFavoriteOfferRequest,
+  private async updateStatus(
+    { params, tokenPayload }: TFavoriteOfferRequest,
     res: TResponse<OfferRdo>,
     isFavorite: boolean,
   ): Promise<void> {
-    const userId = getObjectId(query.userId, 'userId');
     const { offerId } = params;
     const offer = await this.offerService.findById(offerId);
 
@@ -83,11 +82,11 @@ export class FavoriteController extends BaseController {
     }
 
     const user = isFavorite
-      ? await this.userService.addToFavorites(userId, offerId)
-      : await this.userService.removeFromFavorites(userId, offerId);
+      ? await this.userService.addToFavorites(tokenPayload.id, offerId)
+      : await this.userService.removeFromFavorites(tokenPayload.id, offerId);
 
     if (!user) {
-      throw new HttpError(StatusCodes.NOT_FOUND, 'User was not found.');
+      throw new HttpError(StatusCodes.UNAUTHORIZED, 'Unauthorized', 'FavoriteController');
     }
 
     this.ok(res, { ...fillDTO(OfferRdo, offer), isFavorite });

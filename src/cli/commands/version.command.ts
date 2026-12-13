@@ -16,7 +16,7 @@ export class VersionCommand implements ICommand {
     return '--version';
   }
 
-  private readVersion(): string {
+  private read(): string {
     const jsonContent = readFileSync(resolve(this.filePath), 'utf-8');
     const importedContent: unknown = JSON.parse(jsonContent);
 
@@ -29,7 +29,7 @@ export class VersionCommand implements ICommand {
 
   public async execute(..._parameters: Array<string>): Promise<void> {
     try {
-      const version = this.readVersion();
+      const version = this.read();
       console.info(version);
     } catch (error: unknown) {
       console.error(`Failed to read version from ${this.filePath}`);

@@ -9,6 +9,11 @@ import { HttpError } from '../errors';
 import type { TRequest, TResponse } from '../types';
 import { ErrorRdo } from './error.rdo';
 
+const HTTP_ERROR_STATUS_RANGE = {
+  min: 400,
+  max: 599,
+} as const;
+
 @injectable()
 export class AppExceptionFilter implements IExceptionFilter {
   constructor(@inject(Component.Logger) private readonly logger: ILogger) {}
@@ -26,7 +31,12 @@ export class AppExceptionFilter implements IExceptionFilter {
     }
 
     const statusCode = error instanceof HttpError ? error.httpStatusCode : error.status;
-    if (statusCode !== undefined && Number.isInteger(statusCode) && statusCode >= 400 && statusCode <= 599) {
+    if (
+      statusCode !== undefined &&
+      Number.isInteger(statusCode) &&
+      statusCode >= HTTP_ERROR_STATUS_RANGE.min &&
+      statusCode <= HTTP_ERROR_STATUS_RANGE.max
+    ) {
       return this.handleHttpError(error, res, statusCode);
     }
 
