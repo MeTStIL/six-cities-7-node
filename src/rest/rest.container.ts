@@ -3,6 +3,7 @@ import { RestApplication } from './rest.application';
 import {
   AppExceptionFilter,
   Component,
+  HttpErrorExceptionFilter,
   IConfig,
   IDatabaseClient,
   IExceptionFilter,
@@ -11,6 +12,8 @@ import {
   PinoLogger,
   RestConfig,
   IRestSchema,
+  ValidationExceptionFilter,
+  PathTransformer,
 } from '../shared';
 
 export const createRestApplicationContainer = (): Container => {
@@ -21,6 +24,15 @@ export const createRestApplicationContainer = (): Container => {
   restApplicationContainer.bind<IConfig<IRestSchema>>(Component.Config).to(RestConfig).inSingletonScope();
   restApplicationContainer.bind<IDatabaseClient>(Component.DatabaseClient).to(MongoDatabaseClient).inSingletonScope();
   restApplicationContainer.bind<IExceptionFilter>(Component.ExceptionFilter).to(AppExceptionFilter).inSingletonScope();
+  restApplicationContainer
+    .bind<IExceptionFilter>(Component.HttpExceptionFilter)
+    .to(HttpErrorExceptionFilter)
+    .inSingletonScope();
+  restApplicationContainer
+    .bind<IExceptionFilter>(Component.ValidationExceptionFilter)
+    .to(ValidationExceptionFilter)
+    .inSingletonScope();
+  restApplicationContainer.bind<PathTransformer>(Component.PathTransformer).to(PathTransformer).inSingletonScope();
 
   return restApplicationContainer;
 };

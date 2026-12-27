@@ -1,8 +1,9 @@
 import type { TUser } from '../../types';
 import { prop, defaultClasses, modelOptions, getModelForClass, PropType, type Ref } from '@typegoose/typegoose';
-import { DEFAULT_AVATAR_FILE_NAME, USER_CONFIG } from '../../constants';
+import { USER_CONFIG } from '../../constants';
 import { createSHA256 } from '../../helpers';
 import type { OfferEntity } from '../offer';
+import { DEFAULT_AVATAR_FILE_NAME } from './user.constants';
 
 export interface UserEntity extends defaultClasses.Base {}
 

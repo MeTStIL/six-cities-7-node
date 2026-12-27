@@ -4,6 +4,7 @@ import { types } from '@typegoose/typegoose';
 import { inject, injectable } from 'inversify';
 import { Component } from '../../types';
 import { ILogger } from '../../libs';
+import { DEFAULT_AVATAR_FILE_NAME } from './user.constants';
 
 @injectable()
 export class DefaultUserService implements IUserService {
@@ -13,7 +14,7 @@ export class DefaultUserService implements IUserService {
   ) {}
 
   public create: IUserService['create'] = async (dto, salt) => {
-    const user = new UserEntity(dto);
+    const user = new UserEntity({ ...dto, avatar: DEFAULT_AVATAR_FILE_NAME });
     user.setPassword(dto.password, salt);
 
     const result = await this.userModel.create(user);
@@ -42,4 +43,8 @@ export class DefaultUserService implements IUserService {
 
   public removeFromFavorites: IUserService['removeFromFavorites'] = async (userId, offerId) =>
     this.userModel.findByIdAndUpdate(userId, { $pull: { favorites: offerId } }, { new: true }).exec();
+
+  public removeFromAllFavorites: IUserService['removeFromAllFavorites'] = async (offerId) => {
+    await this.userModel.updateMany({ favorites: offerId }, { $pull: { favorites: offerId } }).exec();
+  };
 }

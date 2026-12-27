@@ -1,3 +1,4 @@
+export * from './application-error.enum';
 export * from './available-amenities.type';
 export * from './available-city.type';
 export * from './common';

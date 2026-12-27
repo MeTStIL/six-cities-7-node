@@ -4,11 +4,13 @@ import { NextFunction, Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { HttpError } from '../errors';
 import { IMiddleware } from './middleware.interface';
+import { ValidationError } from '../errors';
+import { reduceValidationErrors } from '../../../helpers';
 
 export class ValidateDtoMiddleware implements IMiddleware {
   constructor(private dto: ClassConstructor<object>) {}
 
-  public async execute({ body }: Request, res: Response, next: NextFunction): Promise<void> {
+  public async execute({ body, path }: Request, _res: Response, next: NextFunction): Promise<void> {
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       throw new HttpError(StatusCodes.BAD_REQUEST, 'Request body must be a JSON object.');
     }
@@ -21,8 +23,7 @@ export class ValidateDtoMiddleware implements IMiddleware {
     });
 
     if (errors.length > 0) {
-      res.status(StatusCodes.BAD_REQUEST).send(errors);
-      return;
+      throw new ValidationError(`Validation error: ${path}`, reduceValidationErrors(errors));
     }
 
     next();

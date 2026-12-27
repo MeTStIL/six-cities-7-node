@@ -13,4 +13,5 @@ export interface IUserService extends IDocumentExist {
   updateAvatar: (userId: TId, avatar: string) => Promise<TDocumentUserEntity | null>;
   addToFavorites: (userId: TId, offerId: TId) => Promise<TDocumentUserEntity | null>;
   removeFromFavorites: (userId: TId, offerId: TId) => Promise<TDocumentUserEntity | null>;
+  removeFromAllFavorites: (offerId: TId) => Promise<void>;
 }
