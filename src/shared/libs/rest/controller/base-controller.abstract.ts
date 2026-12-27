@@ -1,4 +1,4 @@
-import { injectable } from 'inversify';
+import { inject, injectable } from 'inversify';
 import type { IController } from './controller.interface';
 import type { ILogger } from '../../logger';
 import asyncHandler from 'express-async-handler';
@@ -6,12 +6,17 @@ import type { IPrivateRoute, IRoute, TResponse } from '../types';
 import { Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { PrivateRouteMiddleware } from '../middleware';
+import { Component } from '../../../types';
+import { PathTransformer } from '../transform';
 
 const DEFAULT_CONTENT_TYPE = 'application/json';
 
 @injectable()
 export abstract class BaseController implements IController {
   private readonly _router: Router;
+
+  @inject(Component.PathTransformer)
+  private pathTransformer!: PathTransformer;
 
   constructor(protected readonly logger: ILogger) {
     this._router = Router();
@@ -44,7 +49,8 @@ export abstract class BaseController implements IController {
   }
 
   public send<T>(res: TResponse<T>, statusCode: number, data: T): void {
-    res.type(DEFAULT_CONTENT_TYPE).status(statusCode).json(data);
+    const modifiedData = this.pathTransformer.execute(data);
+    res.type(DEFAULT_CONTENT_TYPE).status(statusCode).json(modifiedData);
   }
 
   public created<T>(res: TResponse<T>, data: T): void {

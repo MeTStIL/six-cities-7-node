@@ -159,8 +159,11 @@ export class OfferController extends BaseController {
   public async delete({ params }: TDeleteOfferRequest, res: TResponse<never>): Promise<void> {
     const { offerId } = params;
 
-    await this.commentService.deleteByOfferId(offerId);
-    await this.offerService.deleteById(offerId);
+    await Promise.all([
+      this.commentService.deleteByOfferId(offerId),
+      this.userService.removeFromAllFavorites(offerId),
+      this.offerService.deleteById(offerId),
+    ]);
 
     this.noContent(res);
   }

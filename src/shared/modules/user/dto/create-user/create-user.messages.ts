@@ -9,9 +9,6 @@ export const CREATE_USER_VALIDATOR_MESSAGES = {
   email: {
     invalidFormat: 'Email must be a valid address',
   },
-  avatar: {
-    invalidFormat: 'Avatar must be a valid .jpg or .png image path or URL',
-  },
   type: {
     invalid: `User type must be one of ${AVAILABLE_USER_STATUSES.join(', ')}`,
   },

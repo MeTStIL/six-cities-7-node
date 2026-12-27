@@ -13,9 +13,11 @@ import {
   TResponse,
   IRestSchema,
   ParseTokenMiddleware,
+  getFullServerPath,
 } from '../shared';
 import express, { Express, NextFunction } from 'express';
 import { StatusCodes } from 'http-status-codes';
+import cors from 'cors';
 
 @injectable()
 export class RestApplication {
@@ -31,6 +33,8 @@ export class RestApplication {
     @inject(Component.ExceptionFilter) private readonly appExceptionFilter: IExceptionFilter,
     @inject(Component.CommentController) private readonly commentController: IController,
     @inject(Component.AuthExceptionFilter) private readonly authExceptionFilter: IExceptionFilter,
+    @inject(Component.HttpExceptionFilter) private readonly httpExceptionFilter: IExceptionFilter,
+    @inject(Component.ValidationExceptionFilter) private readonly validationExceptionFilter: IExceptionFilter,
   ) {
     this.server = express();
   }
@@ -54,9 +58,11 @@ export class RestApplication {
   private async _initMiddleware() {
     const authenticateMiddleware = new ParseTokenMiddleware(this.config.get('JWT_SECRET'));
 
+    this.server.use(cors());
     this.server.use(express.json());
 
     this.server.use(APP_ROUTES.upload, express.static(this.config.get('UPLOAD_DIRECTORY')));
+    this.server.use(APP_ROUTES.static, express.static(this.config.get('STATIC_DIRECTORY_PATH')));
     this.server.use(authenticateMiddleware.execute.bind(authenticateMiddleware));
   }
 
@@ -65,6 +71,8 @@ export class RestApplication {
       next(new HttpError(StatusCodes.NOT_FOUND, 'Route not found.')),
     );
     this.server.use(this.authExceptionFilter.catch.bind(this.authExceptionFilter));
+    this.server.use(this.validationExceptionFilter.catch.bind(this.validationExceptionFilter));
+    this.server.use(this.httpExceptionFilter.catch.bind(this.httpExceptionFilter));
     this.server.use(this.appExceptionFilter.catch.bind(this.appExceptionFilter));
   }
 
@@ -103,6 +111,6 @@ export class RestApplication {
 
     this.logger.info('Try to init server...');
     await this._initServer();
-    this.logger.info(`🚀 Server started on http://localhost:${this.config.get('PORT')}`);
+    this.logger.info(`🚀 Server started on ${getFullServerPath(this.config.get('HOST'), this.config.get('PORT'))}`);
   }
 }

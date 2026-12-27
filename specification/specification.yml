@@ -39,6 +39,8 @@ paths:
           $ref: '#/components/responses/UserCreatedResponse'
         '400':
           $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
         '403':
           $ref: '#/components/responses/ForbiddenResponse'
         '409':
@@ -51,7 +53,7 @@ paths:
       summary: Вход в закрытую часть приложения
       description: |-
         Выполняет аутентификацию пользователя по адресу электронной почты и паролю.
-        В случае успешной проверки возвращает токен доступа (JWT) и email пользователя.
+        В случае успешной проверки возвращает токен доступа (JWT), email и URL аватара пользователя.
       operationId: loginUser
       requestBody:
         description: Учетные данные пользователя
@@ -155,6 +157,8 @@ paths:
           $ref: '#/components/responses/OffersListResponse'
         '400':
           $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
 
     post:
       tags:
@@ -203,6 +207,8 @@ paths:
           $ref: '#/components/responses/PremiumOffersResponse'
         '400':
           $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
 
   /offers/{offerId}:
     get:
@@ -225,6 +231,8 @@ paths:
           $ref: '#/components/responses/OfferDetailResponse'
         '400':
           $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
         '404':
           $ref: '#/components/responses/NotFoundResponse'
 
@@ -545,11 +553,7 @@ components:
       content:
         application/json:
           schema:
-            oneOf:
-              - $ref: '#/components/schemas/ErrorResponse'
-              - type: array
-                items:
-                  $ref: '#/components/schemas/ValidationError'
+            $ref: '#/components/schemas/ErrorResponse'
 
     UnauthorizedResponse:
       description: Клиент не авторизован или передан недействительный токен
@@ -665,10 +669,6 @@ components:
           format: email
           description: Уникальный адрес электронной почты
           example: oliver.conner@gmail.com
-        avatar:
-          type: string
-          description: Имя файла или ссылка на аватар (.jpg или .png). Необязательное поле.
-          example: avatar.jpg
         password:
           type: string
           minLength: 6
@@ -725,8 +725,8 @@ components:
           example: oliver.conner@gmail.com
         avatar:
           type: string
-          description: Ссылка или имя файла аватара пользователя (или аватар по умолчанию)
-          example: default-avatar.jpg
+          description: Полный URL аватара пользователя (аватар по умолчанию из /static или загруженный файл из /upload)
+          example: http://localhost:4000/static/default-avatar.jpg
         type:
           $ref: '#/components/schemas/UserType'
 
@@ -736,6 +736,7 @@ components:
       required:
         - email
         - token
+        - avatar
       properties:
         email:
           type: string
@@ -746,6 +747,10 @@ components:
           type: string
           description: Токен авторизации (JWT) для передачи в заголовке Authorization
           example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        avatar:
+          type: string
+          description: Полный URL аватара пользователя
+          example: http://localhost:4000/static/default-avatar.jpg
 
     AvatarRdo:
       type: object
@@ -755,8 +760,8 @@ components:
       properties:
         avatar:
           type: string
-          description: Путь к сохраненному файлу аватара
-          example: /upload/V1StGXR8_Z5jdHi6B-myT.jpg
+          description: Полный URL сохранённого файла аватара
+          example: http://localhost:4000/upload/V1StGXR8_Z5jdHi6B-myT.jpeg
 
     CreateOfferDto:
       type: object
@@ -1151,43 +1156,50 @@ components:
         author:
           $ref: '#/components/schemas/UserRdo'
 
-    ValidationError:
+    ValidationErrorField:
       type: object
-      description: Ошибка валидации поля, возвращаемая class-validator
+      description: Ошибка валидации отдельного поля (для вложенных объектов путь указывается через точку, например location.latitude)
       required:
         - property
+        - messages
       properties:
         property:
           type: string
-          description: Имя поля, не прошедшего валидацию
+          description: Имя поля или путь к вложенному полю, не прошедшему валидацию
           example: price
         value:
-          description: Переданное невалидное значение
+          description: Переданное невалидное значение (не возвращается для чувствительных полей, например password)
           example: 50
-        constraints:
-          type: object
-          additionalProperties:
-            type: string
-          description: Словарь нарушенных правил валидации
-          example:
-            min: Minimum price is 100
-        children:
+        messages:
           type: array
           items:
-            $ref: '#/components/schemas/ValidationError'
+            type: string
+          description: Список сообщений об ошибках валидации поля
+          example:
+            - Minimum price is 100
 
     ErrorResponse:
       type: object
-      description: Стандартный формат ошибки сервиса (ErrorRdo)
+      description: Стандартный формат ошибки сервиса
       required:
+        - errorType
         - error
-        - message
+        - details
       properties:
-        error:
+        errorType:
           type: string
-          description: Название ошибки
-          example: Not Found
-        message:
+          enum:
+            - VALIDATION_ERROR
+            - COMMON_ERROR
+            - SERVICE_ERROR
+          description: Тип ошибки приложения
+          example: COMMON_ERROR
+        error:
           type: string
           description: Описание ошибки
           example: Offer with specified ID was not found
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationErrorField'
+          description: Детализация ошибок валидации по полям (пустой массив для невалидационных ошибок)

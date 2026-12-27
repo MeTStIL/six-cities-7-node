@@ -1,4 +1,4 @@
-import { IsEmail, IsIn, IsString, Matches, MaxLength, MinLength, ValidateIf } from 'class-validator';
+import { IsEmail, IsIn, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 import { AVAILABLE_USER_STATUSES, USER_CONFIG } from '../../../../constants';
 import type { TUser } from '../../../../types';
 import { CREATE_USER_VALIDATOR_MESSAGES } from './create-user.messages';
@@ -12,11 +12,6 @@ export class CreateUserDto {
 
   @IsEmail({}, { message: CREATE_USER_VALIDATOR_MESSAGES.email.invalidFormat })
   public email!: string;
-
-  @ValidateIf((_, value) => value !== undefined)
-  @IsString({ message: CREATE_USER_VALIDATOR_MESSAGES.avatar.invalidFormat })
-  @Matches(/^\S*[^\s/\\]\.(jpg|png)$/i, { message: CREATE_USER_VALIDATOR_MESSAGES.avatar.invalidFormat })
-  public avatar?: string;
 
   @IsIn(AVAILABLE_USER_STATUSES, { message: CREATE_USER_VALIDATOR_MESSAGES.type.invalid })
   public type!: TUser['type'];

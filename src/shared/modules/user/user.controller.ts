@@ -10,7 +10,6 @@ import {
   UploadFileMiddleware,
   ValidateDtoMiddleware,
 } from '../../libs';
-import { APP_ROUTES } from '../../constants';
 import { Component } from '../../types';
 import type { IUserService } from './user-service.interface';
 import type {
@@ -76,9 +75,9 @@ export class UserController extends BaseController {
   public async login({ body }: TLoginUserRequest, res: TResponse<LoggedUserRdo>): Promise<void> {
     const user = await this.authService.verify(body);
     const token = await this.authService.authenticate(user);
-    const responseData = fillDTO(LoggedUserRdo, { token, email: user.email });
+    const responseData = fillDTO(LoggedUserRdo, user);
 
-    this.ok(res, responseData);
+    this.ok(res, Object.assign(responseData, { token }));
   }
 
   public async checkAuthenticate({ tokenPayload }: TCheckUserRequest, res: TResponse<UserRdo>): Promise<void> {
@@ -100,7 +99,7 @@ export class UserController extends BaseController {
       throw new HttpError(StatusCodes.BAD_REQUEST, 'Avatar file is required.', 'UserController');
     }
 
-    const avatarPath = `${APP_ROUTES.upload}/${file.filename}`;
+    const avatarPath = file.filename;
     const updatedUser = await this.userService.updateAvatar(tokenPayload.id, avatarPath);
 
     if (!updatedUser) {
